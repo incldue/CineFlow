@@ -1,0 +1,22 @@
+#detailContent section,
+#detailContent .detail-section,
+#detailContent .detail-cast,
+#detailContent .detail-recommend,
+#detailContent .detail-synopsis {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
+}
+
+#detailContent img {
+  contain: paint;
+}
+
+.detail-panel.is-rippling-open::after,
+.detail-panel.is-rippling-close::after {
+  filter: blur(8px);
+}
+
+.detail-panel.is-rippling-open::before,
+.detail-panel.is-rippling-close::before {
+  contain: paint;
+}

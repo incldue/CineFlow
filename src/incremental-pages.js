@@ -33,6 +33,9 @@ import { initStageSeam } from './stage-seam.js';
 import { initMovyQualityMenu } from './movy-quality-menu.js';
 import { initMovySubtitle } from './movy-subtitle-layer.js';
 import { initPlayerSkip } from './player-skip.js';
+import { initCfsubPanel } from './cfsub-panel.js';
+import { initPlayerMore } from './cfplayer-more.js';
+import { initDetailPerf } from './cfdetail-perf.js';
 import { initHeroBillboard } from './hero-billboard.js';
 import { initRemoteLibraryPanel } from './remote-library-panel.js';
 import { initSettingsLayout } from './settings-layout.js';
@@ -97,6 +100,9 @@ function mountPages(deps) {
   initMovySubtitle({ api, state });
 
   initPlayerSkip();
+  initCfsubPanel();
+initPlayerMore();
+initDetailPerf();
 
   initHeroBillboard({ api });
 

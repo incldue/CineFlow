@@ -1,0 +1,254 @@
+video::cue {
+  font-size: clamp(14px, 2vh, 24px) !important;
+  line-height: 1.32 !important;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif !important;
+  color: #ffffff !important;
+  background: rgba(0, 0, 0, 0.35) !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9) !important;
+}
+
+.cf-sub-panel:has(.cfsub-block) {
+  max-height: 80vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+:root {
+  --cfsub-size: 1.15;
+  --cfsub-fit: 1;
+  --cfsub-track: 0;
+  --cfsub-font: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --cfsub-color: #ffffff;
+  --cfsub-shadow: none;
+  --cfsub-bg: rgba(8, 10, 14, 0.29);
+  --cfsub-bottom: 9%;
+  --cfsub-wrap: nowrap;
+}
+
+.cf-sub-overlay {
+  contain: layout;
+  transition: none;
+}
+
+.cfsub-range {
+  flex: 1 1 auto;
+  height: 3px;
+  border-radius: 999px;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.16);
+  outline: none;
+}
+
+.cfsub-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+
+.cfsub-narrow {
+  flex: 0 0 70px;
+}
+
+.cf-sub-overlay .cf-sub-line {
+  font-family: var(--cfsub-font) !important;
+  font-size: min(calc(15px * var(--cfsub-size, 1.15) * var(--cfsub-fit, 1)), calc(2.9vh * var(--cfsub-fit, 1))) !important;
+  line-height: 1.34 !important;
+  letter-spacing: var(--cfsub-track, 0) !important;
+  color: var(--cfsub-color) !important;
+  text-shadow: var(--cfsub-shadow) !important;
+  background: var(--cfsub-bg) !important;
+  backdrop-filter: none !important;
+  white-space: var(--cfsub-wrap) !important;
+  max-width: 100%;
+  overflow-wrap: normal;
+  padding: 1px 9px !important;
+  border-radius: 7px;
+  min-height: 1.34em;
+}
+
+.cf-sub-overlay .cf-sub-secondary {
+  font-size: min(calc(13px * var(--cfsub-size, 1.15) * var(--cfsub-fit, 1)), calc(2.8vh * var(--cfsub-fit, 1))) !important;
+  color: var(--cfsub-color) !important;
+  opacity: 0.88;
+  white-space: var(--cfsub-wrap) !important;
+}
+
+.cfsub-block {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  position: sticky;
+  bottom: 0;
+  margin: 6px 0 0;
+  padding: 6px 6px 4px;
+  background: rgba(14, 17, 23, 0.96);
+  border-radius: 10px;
+  box-sizing: border-box;
+  font-variant-numeric: tabular-nums;
+}
+
+.cfsub-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: rgba(238, 242, 248, 0.72);
+}
+
+.cfsub-head strong {
+  font-size: 12px;
+  color: #eef2f8;
+  font-weight: 600;
+}
+
+.cfsub-head em {
+  font-style: normal;
+  color: rgba(120, 200, 255, 0.9);
+}
+
+.cfsub-reset {
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(238, 242, 248, 0.8);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.cfsub-reset:hover {
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.cfsub-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 21px;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.cfsub-row-wide {
+  grid-column: 1 / -1;
+}
+
+.cfsub-label {
+  flex: 0 0 24px;
+  font-size: 10.5px;
+  color: rgba(238, 242, 248, 0.6);
+}
+
+.cfsub-range {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 3px;
+  border-radius: 999px;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.16);
+  outline: none;
+}
+
+.cfsub-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+
+.cfsub-abtn {
+  flex: 0 0 auto;
+  min-width: 24px;
+  padding: 2px 5px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(238, 242, 248, 0.85);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.cfsub-abtn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.cfsub-segs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.cfsub-seg {
+  padding: 2px 3px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(238, 242, 248, 0.78);
+  font-size: 10.5px;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  min-width: 0;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.cfsub-seg:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.cfsub-seg.is-active {
+  border-color: rgba(120, 200, 255, 0.6);
+  background: rgba(120, 200, 255, 0.16);
+  color: #d8efff;
+}
+
+.cfsub-swatches {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 13px;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cfsub-swatch {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: var(--cfsub-swatch, #fff);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.cfsub-swatch:hover {
+  transform: scale(1.12);
+}
+
+.cfsub-swatch.is-active {
+  box-shadow: 0 0 0 2px rgba(120, 200, 255, 0.75);
+}
+
