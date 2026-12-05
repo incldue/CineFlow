@@ -1,82 +1,84 @@
 # CineFlow
 
-[简体中文](README.md) | **English**
+**简体中文** | [English](README.en.md)
 
 ![CineFlow Preload](build/bg.png)
 
-A smooth, customizable desktop app for movie & TV show recommendations and playback.
+流畅、可定制的桌面电影/节目推荐&播放应用。
 
-## Overview
+## 简介
 
-**CineFlow** is a desktop-oriented movie / TV show recommendation app built around a clean UI, Island mode, self-managed media sources and in-app resume playback. It uses TMDB as its metadata source with the Douban API as a fallback, and ships with natural-language search, a self-developed personalized recommender, search-term word clouds, and one-click casting to devices on your local network.
+**CineFlow**是一款面向桌面端的电影/节目推荐应用，主打简洁UI、灵动岛模式、片源自管理与应用内续播。它使用TMDB作为元数据源、豆瓣API兜底，支持自然语言搜索、自研个性化推荐、搜索词条词云化等创新特性，并支持一键投屏到局域网设备。
 
-Beyond metadata discovery, it also includes a **cross-source real-time search page**: hit Enter once and it sweeps every online source you have configured, merging all hits for the same title into one row — click once and playback starts. No more leaving the app between finding a title and watching it.
 
-## Highlights
+除元数据发现外，它还内置一个**跨片源的实时搜索页**：按一个回车横扫你配置的全部在线片源，把同一部影视在多个源上的命中归并成一行，点一下直接起播 —— 找片与看片之间不再需要跳出去。
 
-### Discovery & Browsing
+## 功能亮点
 
-- **Daily picks + personalized recommendations**: The home page shows today's movie / show with poster, rating, genres and synopsis. A self-developed recommendation algorithm adjusts what you see based on your local clicks, favorites and search preferences.
-- **Dual-path search**: One path matches movie titles by keyword; the other translates natural language such as weather, mood or scenario (plum-rain season, the rainy season, waiting for a train, late-night snack, party, background noise while doing chores…) into search intent. Both result sets are merged and de-duplicated.
-- **Natural-language search**: Supports keywords including movie titles, show names, actors and genres, and automatically expands them into related recommendations; also handles extended phrasings for weather / mood / scenario (plum-rain season, the rainy season, waiting at a high-speed rail station, late-night snack, party, background noise while doing chores…).
-- **Three pages, circular `←` / `→` navigation**: Home / Category library / Playback history as three full-screen boards. `→` cycles Category library → Playback history → Home, and `←` cycles backwards.
-- **Search history**: A history panel drops down below the search box; entries are rendered as a word / tag cloud, with per-item delete and clear-all, and one click replays a search.
-- **Favorites panel**: A "Favorites" button in the top bar slides the list out from the left, taking you straight to a detail page and playback.
-- **Island mode**: When minimized, the app turns into an Island (Dynamic-Island-style) widget that can be dragged, expanded for search, snapped to screen edges and restored to the main window in one click. In island form, extension pages are collapsed and only the baseline island remains.
+### 发现与浏览
 
-### Playback & Resume
+- **每日推荐+个性化推荐**：首页展示今日电影 / 节目、海报、评分、类型与简介；自研推荐算法，基于本机点击、收藏与搜索偏好调整推荐内容。
+- **双路搜索**：一路按影片标题命中关键词找片，一路把天气、心情、场景这类自然语言翻成检索意图（回南天、梅雨、高铁候机、夜宵、聚会、家务背景音…），两路结果合并去重。
+- **自然语言搜索**：支持电影名、节目名、演员、题材等关键词，并自动扩展相关推荐；另备天气/心情/场景（回南天、梅雨、高铁候机、夜宵、聚会、家务背景音…）等扩展说法。
+- **三页浏览，键盘 `←` / `→` 环形切换**：首页 / 分类片库 / 播放历史三块整屏板，`→` 走 `分类片库 → 播放历史 → 首页` 循环、`←` 反向循环。
+- **搜索记录**：搜索框下方弹出记录面板；搜索记录词条为词云/标签云样式，支持单条删除与清空，点一下即重放。
+- **收藏面板**：顶栏"收藏"按钮，收藏列表从左侧拉出，一键直达介绍页播放。
+- **灵动岛模式**：最小化后切换为灵动岛，支持拖动、展开搜索、贴边吸附与一键恢复主窗口；岛上形态下自动收起扩展页面，只保留基线岛。
 
-- **In-app playback & tuning**: HLS / DASH / FLV are supported; TV episodes are listed inside the player for instant switching. Seeking in windowed mode suppresses the loading spinner, and fullscreen playback tries a higher quality first while keeping adaptive fallback.
-- **Playback history & "Continue watching"**: Every title you watch is recorded with zero hooks (including the last source, line, episode and position). Single-item deletion is undoable, and clearing can be restored.
-- **Casting from the player**: A cast dialog inside the player; the main process discovers `MediaRenderer` devices over SSDP and pushes the current URL via SOAP, with one-click disconnect. Local Bluetooth discovery only lists wireless display / docking-station devices.
-- **Ad-segment filtering**: Three-stage filtering of ad segments in playback resources; any anomaly automatically falls back to the original playlist without interrupting playback.
+### 观看与续播
 
-### Sources & Networking
+- **应用内播放&播放优化**：支持 HLS/DASH/FLV，电视剧资源可在播放器内显示剧集并切集；窗口态拖动进度条抑制加载圈，全屏播放优先尝试高画质 并保持自适应回退。
+- **播放历史与"接着看"**：零挂钩记录看过的每一条（含上次用的播放源、线路、集数与秒数）；支持单条删除（可撤销）与清空恢复。
+- **播放器投屏**：播放器内投屏弹窗，主进程用 SSDP 发现 `MediaRenderer` 并经 SOAP 推送当前地址，可一键断开；本机蓝牙只列出无线显示器/扩展坞类型设备。
+- **广告分片过滤**：三级过滤播放资源广告，任何异常自动回退原始清单，不影响播放。
 
-- **Source management & external import**: Displayed on the right side of the settings page, with per-source and bulk manual speed tests. Accepts TVBox configs, JSON arrays, `name|endpoint` line format, or a single config URL.
-- **Network acceleration**: Metadata is resolved over an encrypted channel and pre-warmed into a local index at startup, so the app stays fully browsable even without a proxy. Playback traffic can follow the proxy, force the proxy, or go direct — and playback keeps running when the proxy disconnects. Connection reuse, same-domain resolution de-duplication and endpoint health gating mean posters and segments no longer sit through timeouts on direct connections.
-- **Local-only security configuration**: TMDB key, proxy and preferences are stored in a local `settings.json`; they are never written into source code and never packed into installers.
+### 片源与网络
 
-### Staying Up to Date
+- **片源管理&外部资源导入**：设置页右侧展示，支持单源/全部手动测速等；支持TVBox 配置、JSON 数组、`名称|接口地址` 分行写法或一个配置地址。
+- **网络加速**：元数据经加密解析并在启动时预热建立本机索引，无代理也能完整展示；播放流量可选跟随代理/强制代理/直连，代理断开时播放不断开；连接复用 + 同域解析去重 + 端点健康门控，直连时海报与分片不再干等超时。
+- **本机安全配置**：TMDB Key、代理与偏好设置保存在本机 `settings.json`，不写入源码，也不会被打进安装包。
 
-- **CF icon update check**: When a new version is available, a dot lights up at the top-right corner of the CF icon and a bubble appears beneath it (version number, per-system installer, size). Click the icon to re-check manually at any time, click again to collapse.
-- **Per-system recommendation**: Windows → `*-Setup.exe`; macOS → `*-arm64.dmg` (Apple Silicon) / `*-x64.dmg` (Intel); Linux → `*.AppImage`.
-- **Known limits**: Only the **installed build** can update in place. `win-unpacked` / portable builds install to the standard location and exit the current process; the old green-folder directory is left untouched.
+### 保持最新
 
-## Download & Installation
+- **CF图标检查更新**：有新版本时左上角CF图标右上角亮圆点，并在其下方弹出气泡（版本号、按系统安装包、体积）。点图标可随时手动复查，再点收起。
+- **按系统推荐**：Windows → `*-Setup.exe`；macOS → `*-arm64.dmg`（Apple Silicon）/ `*-x64.dmg`（Intel）；Linux → `*.AppImage`。
+- **有一定边界**：只有**安装版**能原地覆盖；`win-unpacked` / 便携版会安装到标准位置并退出当前进程，旧的绿色目录不会被改写。
 
-Get the latest version from GitHub Releases:
+## 下载与安装
 
-[Download the latest CineFlow](https://github.com/incldue/CineFlow/releases)
+前往 GitHub Releases 下载最新版本：
 
-Supported environments:
+[下载 CineFlow 最新版](https://github.com/incldue/CineFlow/releases)
 
-- Windows 10 / Windows 11 / macOS / Linux (AppImage)
-- Linux AppImage: x86_64; after downloading, run `chmod +x CineFlow-*-x86_64.AppImage` and then execute the file (no installation required)
+支持环境：
 
-## Quick Start
+- Windows 10 / Windows 11 / macOS / Linux（AppImage）
+- Linux AppImage：x86_64；下载后执行 `chmod +x CineFlow-*-x86_64.AppImage`，再运行该文件（无需安装）
 
-### 1. Configure TMDB
+## 快速开始
 
-CineFlow uses TMDB to fetch movie and TV metadata. On first launch:
+### 1. 配置 TMDB
 
-1. Click the settings button in the top-right corner.
-2. Enter your TMDB v3 API Key or Read Access Token.
-3. Click save and test the connection.
-4. You can also use **one-click fetch** on the "TMDB credentials" card in settings: you click "approve" in the browser, the app polls for the credential itself, validates it, persists it to disk, and then refreshes the home page automatically.
+CineFlow 使用TMDB获取影视元数据。首次启动后：
 
-In development mode you can also copy `.env.example` to `.env`:
+1. 点击右上角设置按钮。
+2. 填入 TMDB v3 API Key 或 Read Access Token。
+3. 点击保存并测试连接。
+4. 也可以直接在设置里用“TMDB凭证”卡片的**一键获取**：浏览器里由用户点"批准"，应用自己轮询拿到、校验并落盘，再自动刷新首页。
+
+开发模式也可以复制 `.env.example` 为 `.env`：
 
 ```ini
 TMDB_API_KEY=
 TMDB_READ_TOKEN=
 ```
 
-Either one is sufficient. **(For how to apply for a TMDB API key, see [`申请API.md`](申请API.md) in this directory.)**
+两者任选其一即可。**(关于申请TMDB的API可以看目录内的"申请API.md").**
 
-### 2. Proxy Settings
 
-If TMDB is reachable in your browser through a local proxy but CineFlow reports a network failure, fill in the settings page with:
+### 2. 代理设置
+
+如果本机开启代理后可以在浏览器内访问 TMDB，但 CineFlow 提示网络失败，可在设置页填写：
 
 ```text
 system
@@ -85,17 +87,17 @@ socks5://127.0.0.1:7890
 direct
 ```
 
-- `system`: use the system proxy.
-- `direct`: force a direct connection.
-- `http://` / `socks5://`: use the specified local proxy.
+- `system`：使用系统代理。
+- `direct`：强制直连。
+- `http://` / `socks5://`：使用指定本地代理。
 
-## Project Structure
+## 项目结构
 
 ```text
 CineFlow/
-├─ build/                # app icons and other build assets
-├─ electron/             # Electron main process and preload
-├─ scripts/
+├─ build/                # 应用图标等构建资源
+├─ electron/             # Electron 主进程与 preload
+├─ scripts/              
 ├─ src/
 ├─ index.html
 ├─ package.json
@@ -106,22 +108,29 @@ CineFlow/
 
 Proudly supported by the LINUX DO community.
 
-## Star History
+## Star趋势
 
 <a href="https://www.star-history.com/?repos=incldue%2Fcineflow&type=timeline&legend=bottom-right">
+
  <picture>
    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=incldue/cineflow&type=date&theme=dark&legend=bottom-right" />
    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=incldue/cineflow&type=date&legend=bottom-right" />
    <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=incldue/cineflow&type=date&legend=bottom-right" />
  </picture>
+
 </a>
 
-## Usage Boundaries & Disclaimer
 
-- **Code license**: MIT — modification and redistribution are allowed, provided the original copyright and license notice are retained; the original concepts and code designs belong to the project author.
-- **Name & assets**: The `CineFlow` name, logo, app icon and UI screenshots are the author's trademarks and copyrighted works, and are **not** covered by the MIT license. Derivative works and redistributions must use a different name and icon, and must not be released under the official name.
-- **Metadata**: Movie information comes from TMDB (subject to TMDB's terms of service), with the Douban API as a fallback; posters and stills remain the copyright of their respective distributors, and this project claims no rights over them.
+
+## 使用边界与声明
+
+- **代码许可**：MIT，允许修改、再分发，需保留原始版权与许可声明；首创以及原创内容代码思路归项目作者所有。
+- **名称与素材**：`CineFlow` 名称、Logo、应用图标、界面截图的商标权与著作权归作者所有，
+  不在 MIT 授权范围内。二次开发与再分发请使用不同名称和图标，不得以官方名义发布。
+- **元数据**：电影信息来自 TMDB（受 TMDB 服务条款约束），豆瓣API作兜底；
+  海报、剧照版权归各发行方，本项目不主张任何权利。
 
 ## License
 
-This project is open source under the [MIT License](LICENSE).
+本项目基于 [MIT License](LICENSE) 开源。
+
