@@ -54,6 +54,7 @@
 
 - Windows 10 / Windows 11 / macOS / Linux（AppImage）
 - Linux AppImage：x86_64；下载后执行 `chmod +x CineFlow-*-x86_64.AppImage`，再运行该文件（无需安装）
+- macoS的安装后需要执行：sudo xattr -rd com.apple.quarantine /Applications/CineFlow.app
 
 ## 快速开始
 
