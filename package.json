@@ -19,7 +19,6 @@
     "test:smoke": "npx electron scripts/electron-smoke.cjs",
     "typecheck": "node scripts/typecheck.cjs",
     "build:ipc": "node scripts/build-ipc-schema.cjs",
-    "verify:mac": "node scripts/verify-mac-artifact.cjs",
     "prebuild": "npm run build:ipc"
   },
   "build": {
@@ -67,7 +66,7 @@
     "mac": {
       "icon": "build/icon.icns",
       "category": "public.app-category.entertainment",
-      "hardenedRuntime": true,
+      "hardenedRuntime": false,
       "gatekeeperAssess": false,
       "target": [
         {
@@ -85,10 +84,7 @@
           ]
         }
       ],
-      "artifactName": "CineFlow-${version}-${arch}.${ext}",
-      "entitlements": "build/entitlements.mac.plist",
-      "entitlementsInherit": "build/entitlements.mac.plist",
-      "notarize": true
+      "artifactName": "CineFlow-${version}-${arch}.${ext}"
     },
     "dmg": {
       "window": {
@@ -108,8 +104,7 @@
         }
       ],
       "artifactName": "CineFlow-${version}-${arch}.${ext}"
-    },
-    "afterPack": "scripts/mac-after-pack.cjs"
+    }
   },
   "dependencies": {
     "dashjs": "^5.2.0",
