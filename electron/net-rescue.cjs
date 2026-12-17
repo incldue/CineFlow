@@ -576,6 +576,59 @@ function createNetRescue(options = {}) {
     });
   }
 
+  function candidateIps(host, dohIp) {
+    const list = [];
+    const push = (ip) => {
+      if (!ip || list.includes(ip) || isBad(ip)) return;
+      list.push(ip);
+    };
+    push(cachedIp(host));
+    push(dohIp);
+    return list;
+  }
+
+  function systemIps(host) {
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (value) => {
+        if (done) return;
+        done = true;
+        resolve(value);
+      };
+      setTimeout(() => finish([]), 1500);
+      try {
+        require('dns').promises.resolve4(host).then((rows) => finish(Array.isArray(rows) ? rows : []), () => finish([]));
+      } catch {
+        finish([]);
+      }
+    });
+  }
+
+  async function rescueByHost(host, urlObj, init) {
+    let dohIp = '';
+    try {
+      dohIp = await resolveIp(host);
+    } catch {  }
+    const seen = candidateIps(host, dohIp);
+    const extra = await systemIps(host);
+    for (const ip of extra) {
+      if (ip && !seen.includes(ip) && !isBad(ip)) seen.push(ip);
+    }
+    for (const ip of seen) {
+      const result = await Promise.race([
+        requestHost(host, ip, urlObj, init, 4).catch(() => null),
+        new Promise((resolve) => setTimeout(() => resolve(null), REQUEST_TIMEOUT_MS))
+      ]);
+      if (result) {
+        goodIp.set(host, { ip, latency: 0, expiresAt: Date.now() + IP_TTL_MS });
+        saveIpCache();
+        return result;
+      }
+      markBad(ip);
+    }
+    return null;
+  }
+
   function buildResponse(result) {
     const headers = new Headers();
     for (const [key, value] of Object.entries(result.headers || {})) {
@@ -971,6 +1024,8 @@ function createNetRescue(options = {}) {
     return { direct: false };
   }
 
+  const CONNECT_GUARD_MS = Number(process.env.CINEFLOW_CONNECT_GUARD_MS || 4500);
+
   function wrapOnce(ses) {
     wrapSetProxy(ses);
     const original = ses.fetch.bind(ses);
@@ -1031,6 +1086,19 @@ function createNetRescue(options = {}) {
         return original(input, init);
       }
 
+      const guardedOriginal = () => {
+        if (isMedia) return original(input, init);
+        let timer = null;
+        const guard = new Promise((_, reject) => {
+          timer = setTimeout(() => {
+            const error = new Error('cf-connect-guard');
+            error.code = 'CF_CONNECT_GUARD';
+            reject(error);
+          }, CONNECT_GUARD_MS);
+        });
+        return Promise.race([original(input, init).finally(() => clearTimeout(timer)), guard]);
+      };
+
       return routeIsDirect(ses, urlObj.toString()).then((direct) => {
         if (!direct) {
           stats.skipped += 1;
@@ -1048,19 +1116,45 @@ function createNetRescue(options = {}) {
             .catch(() => {
               goodIp.delete(host);
               stats.fellBack += 1;
-              return original(input, init);
+              return rescueByHost(host, urlObj, init)
+                .then((result) => (result ? buildResponse(result) : guardedOriginal()));
             });
         }
 
-        return original(input, init).catch((error) => {
+        return guardedOriginal().catch((error) => {
           stats.fellBack += 1;
-          return viaIp(urlObj, init)
-            .then((hit) => {
-              if (hit && hit.result) {
-                stats.rescued += 1;
-                return buildResponse(hit.result);
-              }
-              throw error;
+          stats.lastFallbackError = String((error && error.message) || error).slice(0, 120);
+          if (error && error.code === 'CF_CONNECT_GUARD') {
+            stats.guardTrips = (stats.guardTrips || 0) + 1;
+            return rescueByHost(host, urlObj, init)
+              .then((result) => {
+                if (result) {
+                  stats.rescued += 1;
+                  return buildResponse(result);
+                }
+                const friendly = new Error('连接超时：直连被阻断，建议开启代理或更换网络');
+                friendly.code = 'CF_CONNECT_BLOCKED';
+                throw friendly;
+              })
+              .catch((inner) => {
+                if (inner && inner.code === 'CF_CONNECT_BLOCKED') throw inner;
+                const friendly = new Error('连接超时：直连被阻断，建议开启代理或更换网络');
+                friendly.code = 'CF_CONNECT_BLOCKED';
+                throw friendly;
+              });
+          }
+          if (error && /ERR_CONNECTION_TIMED_OUT|ERR_TIMED_OUT/i.test(String(error.message || ''))) {
+            const friendly = new Error('连接超时：目标站点无响应，建议开启代理或更换网络');
+            friendly.code = 'CF_CONNECT_BLOCKED';
+            throw friendly;
+          }
+          stats.fellBack += 1;
+          stats.lastFallbackError = String((error && error.message) || error).slice(0, 120);
+          return rescueByHost(host, urlObj, init)
+            .then((result) => {
+              if (!result) throw error;
+              stats.rescued += 1;
+              return buildResponse(result);
             })
             .catch(() => {
               throw error;

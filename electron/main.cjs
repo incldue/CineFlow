@@ -29,6 +29,7 @@ const INITIAL_SOFT_TIMEOUT_MS = Number(process.env.CINEFLOW_INITIAL_SOFT_TIMEOUT
 const NORMAL_WINDOW_RADIUS = 34;
 const ENABLE_NATIVE_WINDOW_SHAPE = process.env.CINEFLOW_NATIVE_WINDOW_SHAPE === '1';
 const RESOURCE_TIMEOUT_MS = Number(process.env.CINEFLOW_RESOURCE_TIMEOUT_MS || 6500);
+const SPEED_TEST_TIMEOUT_MS = Number(process.env.CINEFLOW_SPEED_TIMEOUT_MS || 9000);
 const RESOURCE_CACHE_TTL_MS = Number(process.env.CINEFLOW_RESOURCE_CACHE_TTL_MS || 10 * 60 * 1000);
 const RESOURCE_CACHE_MAX = 420;
 const MEDIA_PROXY_TIMEOUT_MS = Number(process.env.CINEFLOW_MEDIA_PROXY_TIMEOUT_MS || 12000);
@@ -2749,8 +2750,9 @@ ipcMain.handle('resources:testSource', async (_event, payload = {}) => {
 
   await applyProxySetting().catch(() => {});
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), RESOURCE_TIMEOUT_MS);
+  const timeout = setTimeout(() => controller.abort(), SPEED_TEST_TIMEOUT_MS);
   const startedAt = Date.now();
+  try { session.defaultSession.__cfSpeedTest = true; } catch {  }
   try {
     const response = await session.defaultSession.fetch(url.toString(), {
       signal: controller.signal,
@@ -2761,18 +2763,20 @@ ipcMain.handle('resources:testSource', async (_event, payload = {}) => {
       }
     });
     const elapsedMs = Date.now() - startedAt;
+    try { session.defaultSession.__cfSpeedTest = false; } catch {  }
     const text = await response.text().catch(() => '');
     const head = text.trimStart().slice(0, 1);
     const kind = head === '<' ? 'xml' : (head === '{' || head === '[' ? 'json' : 'text');
     if (!response.ok) return { ok: false, elapsedMs, status: response.status, error: `HTTP ${response.status}` };
     return { ok: true, elapsedMs, status: response.status, kind, bytes: text.length };
   } catch (error) {
+    try { session.defaultSession.__cfSpeedTest = false; } catch {  }
     const elapsedMs = Date.now() - startedAt;
     const aborted = error?.name === 'AbortError' || controller.signal.aborted;
     return {
       ok: false,
       elapsedMs,
-      error: aborted ? `超时 ${Math.round(RESOURCE_TIMEOUT_MS / 1000)}s` : (error?.message || '请求失败')
+      error: aborted ? `超时 ${Math.round(SPEED_TEST_TIMEOUT_MS / 1000)}s` : (error?.message || '请求失败')
     };
   } finally {
     clearTimeout(timeout);

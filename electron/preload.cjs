@@ -64,6 +64,22 @@ contextBridge.exposeInMainWorld('cineflow', {
   grabTmdbCredential: () => ipcRenderer.invoke('tmdbAuth:grab')
 });
 
+contextBridge.exposeInMainWorld('cineflowExternal', {
+  state: () => ipcRenderer.invoke('cf:external:state'),
+  set: (payload) => ipcRenderer.invoke('cf:external:set', payload || {}),
+  open: (payload) => ipcRenderer.invoke('cf:external:open', payload || {})
+});
+
+contextBridge.exposeInMainWorld('cineflowTypedContract', {
+  schema: () => ipcRenderer.invoke('cf:ipc:schema'),
+  check: (payload) => ipcRenderer.invoke('cf:ipc:check', payload)
+});
+
+contextBridge.exposeInMainWorld('cineflowWayland', {
+  state: () => ipcRenderer.invoke('cf:wayland:state'),
+  set: (payload) => ipcRenderer.invoke('cf:wayland:set', payload || {})
+});
+
 contextBridge.exposeInMainWorld('cineflowFast', {
   prewarmMedia: (urls, deepCount) => ipcRenderer.invoke('media:prewarm', {
     urls: Array.isArray(urls) ? urls.slice(0, 8) : [],

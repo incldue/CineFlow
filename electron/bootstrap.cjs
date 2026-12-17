@@ -11,6 +11,12 @@ try {
     userDataDir: electron.app.getPath('userData'),
     log: (...args) => console.log('[CineFlow:Core]', ...args)
   });
+
+require('./cf-wayland-hw.cjs').install({
+  app: electron.app,
+  userDataDir: electron.app.getPath('userData'),
+  log: (...args) => console.log('[CineFlow:Core]', ...args)
+});
 } catch {  }
 
 const PRELOAD_PATH = path.join(__dirname, 'rec-preload.cjs');
@@ -454,6 +460,43 @@ try {
     const result = require('./ipc-contract.cjs').installIpcContract(ipcMain);
     telemetry.record('service.installed', { id: 'ipc-contract', wrapped: result.wrapped });
   }, { deps: ['source-engine'] });
+
+  serviceRegistry.registerService('cf-linux-tools', ({ ipcMain }) => {
+    const userDataDir = require('electron').app.getPath('userData');
+    const external = require('./cf-external-player.cjs').createExternalPlayer({
+      userDataDir,
+      log: (...args) => console.log('[CineFlow:Core]', ...args)
+    });
+    external.install(ipcMain);
+    require('./cf-wayland-hw.cjs').registerIpc({
+      ipcMain,
+      userDataDir,
+      log: (...args) => console.log('[CineFlow:Core]', ...args)
+    });
+    telemetry.record('service.installed', { id: 'cf-linux-tools' });
+    console.log('[CineFlow:Core] linux-tools ready');
+  }, { deps: ['ipc-contract'] });
+
+  serviceRegistry.registerService('cf-ipc-core', ({ ipcMain }) => {
+    const result = require('./cf-ipc-core.cjs').installFastIpc(ipcMain);
+    telemetry.record('service.installed', { id: 'cf-ipc-core', wrapped: result.wrapped, total: result.total });
+    console.log('[CineFlow:Core] ipc-core ready wrapped=' + result.wrapped + '/' + result.total);
+  }, { deps: ['ipc-contract', 'source-engine'] });
+
+  serviceRegistry.registerService('cf-ipc-typed', ({ ipcMain }) => {
+    const typed = require('./cf-ipc-typed.cjs').createTypedIpc({
+      ipcMain,
+      log: (...args) => console.log('[CineFlow:TypedIpc]', ...args)
+    });
+    const result = typed.install();
+    telemetry.record('service.installed', { id: 'cf-ipc-typed', channels: result.channels, mode: typed.mode });
+    setTimeout(() => {
+      try {
+        const late = typed.install();
+        telemetry.record('service.rescan', { id: 'cf-ipc-typed', channels: late.channels, mode: late.mode });
+      } catch {  }
+    }, 1500).unref?.();
+  }, { deps: ['cf-ipc-core'] });
 
   serviceRegistry.registerService('source-providers', ({ ipcMain }) => {
     const providerLayer = require('./source-provider.cjs');

@@ -6,6 +6,7 @@ const telemetry = require('./telemetry.cjs');
 
 const PER_SOURCE_BUDGET_MS = 5000;
 const PER_REQUEST_TIMEOUT_MS = 6500;
+const SPEED_RETRY_FACTOR = Number(process.env.CINEFLOW_SPEED_RETRY_FACTOR || 1.8);
 const SOURCE_POOL = 8;
 const TITLE_CONCURRENCY = 2;
 const FIRST_DELIVERY_WAIT_MS = 1600;
@@ -690,9 +691,10 @@ async function testSourceHandler(event, payload = {}) {
   url.searchParams.set('ac', 'list');
 
   const session = state.getSession();
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), PER_REQUEST_TIMEOUT_MS);
   const startedAt = Date.now();
+  const fetchOnce = async (budgetMs) => {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), budgetMs);
   try {
     const response = await session.defaultSession.fetch(url.toString(), {
       signal: controller.signal,
@@ -721,11 +723,21 @@ async function testSourceHandler(event, payload = {}) {
     return {
       ok: false,
       elapsedMs,
-      error: aborted ? `超时 ${Math.round(PER_REQUEST_TIMEOUT_MS / 1000)}s` : (error?.message || '请求失败')
+      aborted,
+      error: aborted ? `超时 ${Math.round(budgetMs / 1000)}s` : (error?.message || '请求失败')
     };
   } finally {
     clearTimeout(timeout);
   }
+  };
+
+  let result = await fetchOnce(PER_REQUEST_TIMEOUT_MS);
+  if (result.ok === false && result.aborted) {
+    result = await fetchOnce(Math.round(PER_REQUEST_TIMEOUT_MS * SPEED_RETRY_FACTOR));
+  }
+  if (result.ok === true) engineTestCache.set(cacheId, result);
+  const { aborted, ...rest } = result;
+  return rest;
 }
 
 function scheduleSourceWarmup() {

@@ -1,7 +1,7 @@
 {
   "name": "cineflow",
   "productName": "CineFlow",
-  "version": "4.0.2",
+  "version": "4.0.3",
   "description": "A smooth desktop movie recommendation app powered by TMDB.",
   "author": "debu8ger",
   "main": "electron/bootstrap.cjs",
@@ -16,7 +16,11 @@
     "build:mac": "npm run build && electron-builder --mac --publish never",
     "build:linux": "npm run build && electron-builder --linux --publish never",
     "test": "node scripts/run-tests.cjs",
-    "test:smoke": "npx electron scripts/electron-smoke.cjs"
+    "test:smoke": "npx electron scripts/electron-smoke.cjs",
+    "typecheck": "node scripts/typecheck.cjs",
+    "build:ipc": "node scripts/build-ipc-schema.cjs",
+    "verify:mac": "node scripts/verify-mac-artifact.cjs",
+    "prebuild": "npm run build:ipc"
   },
   "build": {
     "appId": "com.debu8ger.cineflow",
@@ -30,7 +34,8 @@
       "package.json",
       "!**/.env",
       "!**/.env.*",
-      "!**/node_modules/.cache/**/*"
+      "!**/node_modules/.cache/**/*",
+      "shared/**/*"
     ],
     "asar": true,
     "asarUnpack": [
@@ -62,7 +67,7 @@
     "mac": {
       "icon": "build/icon.icns",
       "category": "public.app-category.entertainment",
-      "hardenedRuntime": false,
+      "hardenedRuntime": true,
       "gatekeeperAssess": false,
       "target": [
         {
@@ -80,7 +85,10 @@
           ]
         }
       ],
-      "artifactName": "CineFlow-${version}-${arch}.${ext}"
+      "artifactName": "CineFlow-${version}-${arch}.${ext}",
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "notarize": true
     },
     "dmg": {
       "window": {
@@ -100,16 +108,20 @@
         }
       ],
       "artifactName": "CineFlow-${version}-${arch}.${ext}"
-    }
+    },
+    "afterPack": "scripts/mac-after-pack.cjs"
   },
   "dependencies": {
     "dashjs": "^5.2.0",
     "flv.js": "^1.6.2",
-    "hls.js": "^1.6.16"
+    "hls.js": "^1.6.16",
+    "zod": "3.25.76"
   },
   "devDependencies": {
+    "@types/node": "20.19.43",
     "electron": "^33.4.11",
     "electron-builder": "^25.1.8",
+    "typescript": "5.9.3",
     "vite": "^6.0.7"
   },
   "homepage": "https://github.com/debu8ger/CineFlow#readme",
