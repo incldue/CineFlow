@@ -17,6 +17,7 @@ const POSTER_SIZE = 'w342';
 
 const LOAD_MORE_THRESHOLD_PX = 420;
 const FULL_PAGE_SIZE = 18;
+const EMPTY_PAGE_TOLERANCE = 3;
 const SKELETON_COUNT = 8;
 
 const PRE_2000 = 'pre2000';
@@ -206,6 +207,7 @@ export function createLibraryPage({ api, state, escapeHtml = (value) => String(v
   const cache = new Map();
   const seen = new Set();
   let page = 1;
+  let emptyStreak = 0;
   let token = 0;
   let loading = false;
   let hasMore = true;
@@ -321,6 +323,7 @@ export function createLibraryPage({ api, state, escapeHtml = (value) => String(v
     if (reset) {
       page = 1;
       hasMore = true;
+      emptyStreak = 0;
       scroller.scrollTop = 0;
       if (!cache.has(cacheKey())) grid.innerHTML = skeletons();
     }
@@ -337,8 +340,17 @@ export function createLibraryPage({ api, state, escapeHtml = (value) => String(v
       const fetched = movies || [];
       const added = paint(fetched, !reset);
 
-      if (!reset && !added) hasMore = false;
-      else if (fetched.length < FULL_PAGE_SIZE) hasMore = false;
+      if (reset) {
+        emptyStreak = 0;
+        if (!fetched.length) hasMore = false;
+        else if (fetched.length < FULL_PAGE_SIZE) hasMore = false;
+      } else if (!added) {
+        emptyStreak += 1;
+        hasMore = emptyStreak < EMPTY_PAGE_TOLERANCE;
+      } else {
+        emptyStreak = 0;
+        if (fetched.length < FULL_PAGE_SIZE) hasMore = false;
+      }
     } catch (error) {
       if (current !== token) return;
       if (reset) grid.innerHTML = '<p class="cf3-empty">加载失败</p>';

@@ -1,3 +1,4 @@
+import { installTypedIpc } from './cf-ipc-typed.js';
 import { createPageTransition } from './page-transition.js';
 import { createLibraryPage } from './library-page.js';
 import { createHistoryPage } from './history-page.js';
@@ -36,6 +37,7 @@ import { initPlayerSkip } from './player-skip.js';
 import { initCfsubPanel } from './cfsub-panel.js';
 import { initPlayerMore } from './cfplayer-more.js';
 import { initDetailPerf } from './cfdetail-perf.js';
+import { initPlayFast } from './cf-play-fast.js';
 import { initHeroBillboard } from './hero-billboard.js';
 import { initRemoteLibraryPanel } from './remote-library-panel.js';
 import { initSettingsLayout } from './settings-layout.js';
@@ -51,6 +53,8 @@ function mountPages(deps) {
   const { api, state, escapeHtml } = deps;
 
   const isIsland = () => ISLAND_CLASSES.some((name) => document.body.classList.contains(name));
+
+  installTypedIpc();
 
   initStabilityGuard();
 
@@ -103,6 +107,7 @@ function mountPages(deps) {
   initCfsubPanel();
 initPlayerMore();
 initDetailPerf();
+initPlayFast();
 
   initHeroBillboard({ api });
 

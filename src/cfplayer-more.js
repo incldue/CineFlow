@@ -47,6 +47,7 @@ export function initPlayerMore() {
   let anchor = { x: 0, y: 0 };
   let timer = 0;
   let host = null;
+  let externalSupported = null;
 
   const modalOpen = () => {
     const modal = document.querySelector('#playerModal');
@@ -89,6 +90,15 @@ export function initPlayerMore() {
     const el = activeVideo();
     const rate = el ? el.playbackRate || 1 : 1;
     node.innerHTML = '';
+    const external = window.cineflowExternal;
+    if (external && externalSupported === true) {
+      node.appendChild(item('外部播放', '', async () => {
+        const video = activeVideo();
+        const url = (video && (video.currentSrc || video.src)) || '';
+        if (!url) return;
+        await external.open({ url: url, title: document.querySelector('#playerTitle')?.textContent || '' });
+      }));
+    }
     node.appendChild(item('画中画', '', async () => {
       const v = activeVideo();
       if (!v) return;
@@ -205,6 +215,18 @@ export function initPlayerMore() {
     placeHotspot();
   });
 
+  function probeExternal() {
+    const external = window.cineflowExternal;
+    if (!external || typeof external.state !== 'function') {
+      externalSupported = false;
+      return;
+    }
+    external.state()
+      .then((state) => { externalSupported = Boolean(state && state.supported); })
+      .catch(() => { externalSupported = false; });
+  }
+
+  probeExternal();
   ensureMenu();
   placeHotspot();
   timer = window.setInterval(placeHotspot, POLL_MS);
@@ -216,6 +238,7 @@ export function initPlayerMore() {
     hotspot: () => hotspot,
     place: placeHotspot,
     video: () => activeVideo(),
+    external: () => externalSupported,
     stop() {
       window.clearInterval(timer);
       close();

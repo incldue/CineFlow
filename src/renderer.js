@@ -1,4 +1,4 @@
-import './styles.css';
+import './styles/index.css';
 import { createAdFilteringLoader } from './ad-filter.js';
 import { applyIntentExtras } from './intent-extras.js';
 import { initIncrementalCast } from './incremental-cast.js';
