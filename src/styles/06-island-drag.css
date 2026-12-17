@@ -1,0 +1,2094 @@
+body.island-mode.is-island-dragging #app,
+body.island-expanded-mode.is-island-dragging #app,
+body.island-docked-mode.is-island-dragging #app {
+  cursor: grabbing;
+  will-change: transform;
+}
+
+body.island-mode.is-island-dragging .search-box,
+body.island-mode.is-island-dragging .search-box input,
+body.island-expanded-mode.is-island-dragging .search-box,
+body.island-expanded-mode.is-island-dragging .search-box input,
+body.island-docked-mode.is-island-dragging .island-dock-handle {
+  cursor: grabbing;
+}
+
+body.island-mode.is-island-dragging #app,
+body.island-expanded-mode.is-island-dragging #app {
+  transform: translate3d(0, 0, 0) !important;
+  transition: none !important;
+  box-shadow:
+    0 18px 58px rgba(0, 0, 0, 0.38),
+    0 0 42px rgba(var(--accent-rgb), 0.09),
+    inset 0 1px 0 rgba(218, 226, 255, 0.10) !important;
+}
+
+body.island-docked-mode.is-island-dragging #app {
+  transform: translate3d(0, 0, 0) !important;
+  transition: none !important;
+}
+
+.detail-panel {
+  will-change: transform;
+  backface-visibility: hidden;
+  transition:
+    transform 900ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 900ms ease,
+    border-color 620ms ease;
+}
+
+.detail-panel::before,
+.detail-panel::after {
+  content: '';
+  position: absolute;
+  inset: -12% -18% -12% -42%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  border-radius: 42px 0 0 42px;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 86%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 86%, transparent 100%);
+}
+
+.detail-panel::before {
+  background:
+    radial-gradient(ellipse at var(--ripple-origin, 100% 48%), rgba(var(--accent-rgb), 0.26), transparent 38%),
+    repeating-radial-gradient(
+      ellipse at var(--ripple-origin, 100% 48%),
+      rgba(232, 238, 255, 0.44) 0 1.2px,
+      rgba(var(--accent-rgb), 0.16) 2.8px 4.2px,
+      transparent 7px 23px
+    );
+  filter: saturate(1.16);
+  mix-blend-mode: screen;
+}
+
+.detail-panel::after {
+  background:
+    radial-gradient(ellipse at var(--crest-origin, 92% 50%), rgba(255, 255, 255, 0.44), transparent 8%),
+    linear-gradient(
+      90deg,
+      transparent,
+      rgba(var(--accent-rgb), 0.16),
+      rgba(232, 238, 255, 0.28),
+      transparent
+    );
+  filter: blur(12px);
+  mix-blend-mode: screen;
+}
+
+.detail-panel.is-rippling-open::before {
+  --ripple-origin: 100% 48%;
+  animation: detailRippleOpen 1120ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.detail-panel.is-rippling-open::after {
+  --crest-origin: 92% 50%;
+  animation: detailCrestOpen 1040ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.detail-panel.is-rippling-close::before {
+  --ripple-origin: 0% 48%;
+  animation: detailRippleClose 1000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.detail-panel.is-rippling-close::after {
+  --crest-origin: 12% 50%;
+  animation: detailCrestClose 940ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.detail-panel .detail-content {
+  z-index: 2;
+  opacity: 0;
+  transform: translate3d(14px, 0, 0);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  transition:
+    opacity 760ms ease,
+    transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.detail-panel.is-open .detail-content {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 120ms;
+}
+
+.detail-panel.is-rippling-close .detail-content {
+  opacity: 0;
+  transform: translate3d(14px, 0, 0);
+  transition-delay: 0ms;
+  transition-duration: 620ms;
+}
+
+@keyframes detailRippleOpen {
+  0% {
+    opacity: 0;
+    transform: translate3d(16%, 0, 0) scale(0.985);
+  }
+  18% {
+    opacity: 0.50;
+  }
+  54% {
+    opacity: 0.32;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-22%, 0, 0) scale(1.025);
+  }
+}
+
+@keyframes detailCrestOpen {
+  0% {
+    opacity: 0;
+    transform: translate3d(24%, 0, 0) scaleX(0.84);
+  }
+  22% {
+    opacity: 0.34;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-38%, 0, 0) scaleX(1.08);
+  }
+}
+
+@keyframes detailRippleClose {
+  0% {
+    opacity: 0.38;
+    transform: translate3d(-16%, 0, 0) scale(1.02);
+  }
+  48% {
+    opacity: 0.26;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(22%, 0, 0) scale(0.985);
+  }
+}
+
+@keyframes detailCrestClose {
+  0% {
+    opacity: 0.30;
+    transform: translate3d(-28%, 0, 0) scaleX(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(30%, 0, 0) scaleX(0.86);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-panel::before,
+  .detail-panel::after {
+    animation: none !important;
+  }
+
+  .detail-panel,
+  .detail-panel .detail-content {
+    transition-duration: 1ms !important;
+  }
+}
+
+.detail-panel {
+  background: transparent !important;
+  border-left-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition:
+    border-color 520ms ease,
+    box-shadow 520ms ease;
+}
+
+.detail-panel.is-rippling-open,
+.detail-panel.is-rippling-close {
+  transform: translateX(0);
+  transition: none !important;
+}
+
+.detail-panel::before {
+  inset: 0;
+  z-index: 0;
+  border-left: 1px solid rgba(218, 226, 255, 0.105);
+  border-radius: 0;
+  background:
+    radial-gradient(circle at 0% 10%, rgba(var(--accent-rgb), 0.09), transparent 30%),
+    linear-gradient(145deg, rgba(218, 226, 255, 0.060), rgba(158, 142, 255, 0.014)),
+    rgba(5, 7, 16, 0.76);
+  box-shadow:
+    -34px 0 96px rgba(0, 0, 0, 0.44),
+    0 0 32px rgba(var(--accent-rgb), 0.028),
+    inset 0 1px 0 rgba(218, 226, 255, 0.080);
+  opacity: 0;
+  clip-path: circle(0% at 100% 50%);
+  mask-image: none;
+  -webkit-mask-image: none;
+  backdrop-filter: blur(26px) saturate(1.12);
+  -webkit-backdrop-filter: blur(26px) saturate(1.12);
+  mix-blend-mode: normal;
+}
+
+.detail-panel::after {
+  inset: -8% -16% -8% -30%;
+  z-index: 3;
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse at var(--crest-origin, 100% 50%), rgba(255, 255, 255, 0.34), transparent 7%),
+    repeating-radial-gradient(
+      ellipse at var(--ripple-origin, 100% 50%),
+      rgba(232, 238, 255, 0.34) 0 1px,
+      rgba(var(--accent-rgb), 0.13) 3px 4px,
+      transparent 8px 25px
+    );
+  opacity: 0;
+  clip-path: circle(0% at 100% 50%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 90%, transparent 100%);
+  mix-blend-mode: screen;
+  filter: saturate(1.12);
+}
+
+.detail-panel.is-open::before {
+  opacity: 1;
+  clip-path: circle(155% at 100% 50%);
+}
+
+.detail-panel.is-open .detail-content {
+  opacity: 1;
+  clip-path: circle(155% at 100% 50%);
+  transform: translate3d(0, 0, 0);
+  transition: none;
+}
+
+.detail-panel .detail-content {
+  opacity: 0;
+  clip-path: circle(0% at 100% 50%);
+  transform: translate3d(0, 0, 0);
+  transition: none;
+}
+
+.detail-panel.is-rippling-open::before {
+  animation: detailSurfaceWaveIn 1120ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.detail-panel.is-rippling-open::after {
+  --ripple-origin: 100% 50%;
+  --crest-origin: 96% 50%;
+  animation: detailFoamWaveIn 1120ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.detail-panel.is-rippling-open .detail-content {
+  animation: detailContentWaveIn 1120ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.detail-panel.is-rippling-close::before {
+  animation: detailSurfaceWaveOut 1040ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.detail-panel.is-rippling-close::after {
+  --ripple-origin: 0% 50%;
+  --crest-origin: 8% 50%;
+  animation: detailFoamWaveOut 1040ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.detail-panel.is-rippling-close .detail-content {
+  animation: detailContentWaveOut 1040ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes detailSurfaceWaveIn {
+  0% {
+    opacity: 0;
+    clip-path: circle(0% at 100% 50%);
+  }
+  28% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    clip-path: circle(155% at 100% 50%);
+  }
+}
+
+@keyframes detailFoamWaveIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(8%, 0, 0) scale(0.98);
+    clip-path: circle(0% at 100% 50%);
+  }
+  26% {
+    opacity: 0.46;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-18%, 0, 0) scale(1.02);
+    clip-path: circle(155% at 100% 50%);
+  }
+}
+
+@keyframes detailContentWaveIn {
+  0% {
+    opacity: 0;
+    clip-path: circle(0% at 100% 50%);
+  }
+  34% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 1;
+    clip-path: circle(155% at 100% 50%);
+  }
+}
+
+@keyframes detailSurfaceWaveOut {
+  0% {
+    opacity: 1;
+    clip-path: circle(155% at 0% 50%);
+  }
+  70% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    clip-path: circle(0% at 100% 50%);
+  }
+}
+
+@keyframes detailFoamWaveOut {
+  0% {
+    opacity: 0.34;
+    transform: translate3d(-12%, 0, 0) scale(1.02);
+    clip-path: circle(155% at 0% 50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(16%, 0, 0) scale(0.98);
+    clip-path: circle(0% at 100% 50%);
+  }
+}
+
+@keyframes detailContentWaveOut {
+  0% {
+    opacity: 1;
+    clip-path: circle(155% at 0% 50%);
+  }
+  100% {
+    opacity: 0;
+    clip-path: circle(0% at 100% 50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-panel.is-open::before,
+  .detail-panel.is-open .detail-content {
+    clip-path: none !important;
+    opacity: 1 !important;
+  }
+}
+
+.detail-panel::before {
+  background:
+    radial-gradient(ellipse at 8% 18%, rgba(255, 255, 255, 0.075), transparent 34%),
+    radial-gradient(ellipse at 62% 82%, rgba(var(--accent-rgb), 0.070), transparent 42%),
+    linear-gradient(145deg, rgba(218, 226, 255, 0.064), rgba(158, 142, 255, 0.018)),
+    rgba(5, 7, 16, 0.78);
+}
+
+.detail-panel::after {
+  background:
+    radial-gradient(
+      ellipse at var(--crest-origin, 98% 50%),
+      transparent 0 28%,
+      rgba(255, 255, 255, 0.30) 33%,
+      rgba(var(--accent-rgb), 0.15) 38%,
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse at var(--crest-origin, 98% 50%),
+      transparent 0 48%,
+      rgba(232, 238, 255, 0.13) 53%,
+      transparent 62%
+    ),
+    linear-gradient(112deg, transparent 22%, rgba(255, 255, 255, 0.08) 48%, transparent 68%);
+  filter: blur(8px) saturate(1.08);
+}
+
+.detail-panel.is-rippling-open::before {
+  animation: detailWaterSurfaceIn 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.detail-panel.is-rippling-open::after {
+  --crest-origin: 98% 50%;
+  animation: detailWaterCrestIn 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.detail-panel.is-rippling-open .detail-content {
+  animation: detailWaterContentIn 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.detail-panel.is-rippling-close::before {
+  animation: detailWaterSurfaceOut 660ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.detail-panel.is-rippling-close::after {
+  --crest-origin: 8% 50%;
+  animation: detailWaterCrestOut 660ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.detail-panel.is-rippling-close .detail-content {
+  animation: detailWaterContentOut 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes detailWaterSurfaceIn {
+  0% {
+    opacity: 0.08;
+    clip-path: circle(2% at 100% 50%);
+  }
+  18% {
+    opacity: 0.96;
+  }
+  100% {
+    opacity: 1;
+    clip-path: circle(155% at 100% 50%);
+  }
+}
+
+@keyframes detailWaterCrestIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(4%, 0, 0) scale(0.94);
+    clip-path: circle(2% at 100% 50%);
+  }
+  24% {
+    opacity: 0.44;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-10%, 0, 0) scale(1.025);
+    clip-path: circle(155% at 100% 50%);
+  }
+}
+
+@keyframes detailWaterContentIn {
+  0% {
+    opacity: 0.16;
+    clip-path: circle(2% at 100% 50%);
+  }
+  22% {
+    opacity: 0.82;
+  }
+  100% {
+    opacity: 1;
+    clip-path: circle(155% at 100% 50%);
+  }
+}
+
+@keyframes detailWaterSurfaceOut {
+  0% {
+    opacity: 1;
+    clip-path: circle(155% at 0% 50%);
+  }
+  68% {
+    opacity: 0.82;
+  }
+  100% {
+    opacity: 0;
+    clip-path: circle(2% at 100% 50%);
+  }
+}
+
+@keyframes detailWaterCrestOut {
+  0% {
+    opacity: 0.34;
+    transform: translate3d(-8%, 0, 0) scale(1.018);
+    clip-path: circle(155% at 0% 50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(10%, 0, 0) scale(0.96);
+    clip-path: circle(2% at 100% 50%);
+  }
+}
+
+@keyframes detailWaterContentOut {
+  0% {
+    opacity: 1;
+    clip-path: circle(155% at 0% 50%);
+  }
+  100% {
+    opacity: 0;
+    clip-path: circle(2% at 100% 50%);
+  }
+}
+
+.detail-panel::before,
+.detail-panel::after,
+.detail-panel .detail-content {
+  transform: translate3d(0, 0, 0);
+  will-change: clip-path, opacity, transform;
+}
+
+.detail-panel::before {
+  backdrop-filter: blur(22px) saturate(1.10);
+  -webkit-backdrop-filter: blur(22px) saturate(1.10);
+}
+
+.detail-panel.is-rippling-close .detail-pull-handle {
+  position: absolute;
+  left: 0;
+  right: auto;
+  top: 50%;
+  transform: translate3d(calc(min(760px, 62vw) - 100% + 18px), -50%, 0);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    background 180ms ease;
+}
+
+.detail-panel.is-rippling-close .detail-pull-handle:hover {
+  transform: translate3d(calc(min(760px, 62vw) - 100% + 13px), -50%, 0);
+}
+
+.detail-panel.is-rippling-open::before {
+  animation: detailPanelUltraSurfaceIn 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.detail-panel.is-rippling-open::after {
+  animation: detailPanelUltraCrestIn 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.detail-panel.is-rippling-open .detail-content {
+  animation: detailPanelUltraContentIn 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.detail-panel.is-rippling-close::before {
+  animation: detailPanelUltraSurfaceOut 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.detail-panel.is-rippling-close::after {
+  animation: detailPanelUltraCrestOut 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.detail-panel.is-rippling-close .detail-content {
+  animation: detailPanelUltraContentOut 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes detailPanelUltraSurfaceIn {
+  0% {
+    opacity: 0.12;
+    clip-path: circle(3% at 100% 50%);
+  }
+  16% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    clip-path: circle(155% at 100% 50%);
+  }
+}
+
+@keyframes detailPanelUltraCrestIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(3%, 0, 0) scale(0.97);
+    clip-path: circle(3% at 100% 50%);
+  }
+  20% {
+    opacity: 0.36;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-8%, 0, 0) scale(1.015);
+    clip-path: circle(155% at 100% 50%);
+  }
+}
+
+@keyframes detailPanelUltraContentIn {
+  0% {
+    opacity: 0.22;
+    clip-path: circle(3% at 100% 50%);
+  }
+  18% {
+    opacity: 0.88;
+  }
+  100% {
+    opacity: 1;
+    clip-path: circle(155% at 100% 50%);
+  }
+}
+
+@keyframes detailPanelUltraSurfaceOut {
+  0% {
+    opacity: 1;
+    clip-path: circle(155% at 0% 50%);
+  }
+  64% {
+    opacity: 0.74;
+  }
+  100% {
+    opacity: 0;
+    clip-path: circle(3% at 100% 50%);
+  }
+}
+
+@keyframes detailPanelUltraCrestOut {
+  0% {
+    opacity: 0.30;
+    transform: translate3d(-5%, 0, 0) scale(1.01);
+    clip-path: circle(155% at 0% 50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(7%, 0, 0) scale(0.975);
+    clip-path: circle(3% at 100% 50%);
+  }
+}
+
+@keyframes detailPanelUltraContentOut {
+  0% {
+    opacity: 1;
+    clip-path: circle(155% at 0% 50%);
+  }
+  100% {
+    opacity: 0;
+    clip-path: circle(3% at 100% 50%);
+  }
+}
+
+@media (max-width: 1120px) {
+  .detail-panel.is-rippling-close .detail-pull-handle {
+    transform: translate3d(calc(72vw - 100% + 18px), -50%, 0);
+  }
+
+  .detail-panel.is-rippling-close .detail-pull-handle:hover {
+    transform: translate3d(calc(72vw - 100% + 13px), -50%, 0);
+  }
+}
+
+.detail-panel {
+  --detail-water-texture: linear-gradient(transparent, transparent);
+  --detail-ice-ease: cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.detail-panel::before {
+  border-left: 1px solid rgba(183, 231, 255, 0.22);
+  background-image:
+    linear-gradient(90deg, rgba(2, 8, 15, 0.82), rgba(10, 39, 58, 0.58) 48%, rgba(2, 9, 18, 0.86)),
+    radial-gradient(ellipse at 8% 16%, rgba(235, 250, 255, 0.22), transparent 32%),
+    radial-gradient(ellipse at 74% 72%, rgba(30, 151, 198, 0.20), transparent 44%),
+    linear-gradient(116deg, transparent 0 44%, rgba(235, 250, 255, 0.20) 47%, rgba(1, 25, 42, 0.58) 50%, transparent 55%),
+    var(--detail-water-texture);
+  background-repeat: no-repeat;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 190% 190%, cover;
+  background-position: center, center, center, 46% 48%, center;
+  background-blend-mode: normal, screen, screen, soft-light, luminosity;
+  box-shadow:
+    -34px 0 96px rgba(0, 0, 0, 0.46),
+    -12px 0 34px rgba(70, 188, 235, 0.11),
+    inset 1px 0 0 rgba(236, 250, 255, 0.18),
+    inset 0 1px 0 rgba(236, 250, 255, 0.12);
+  filter: saturate(1.18) contrast(1.05);
+}
+
+.detail-panel::after {
+  inset: -10% -18% -10% -34%;
+  z-index: 3;
+  background-image:
+    linear-gradient(108deg, transparent 0 34%, rgba(238, 252, 255, 0.66) 39%, rgba(67, 189, 235, 0.28) 43%, transparent 50%),
+    linear-gradient(126deg, transparent 0 51%, rgba(0, 27, 45, 0.68) 54%, rgba(237, 252, 255, 0.44) 57%, transparent 63%),
+    repeating-radial-gradient(ellipse at 64% 42%, rgba(238, 252, 255, 0.46) 0 1px, rgba(74, 188, 230, 0.17) 2px 3.2px, transparent 5px 16px),
+    repeating-radial-gradient(ellipse at 74% 76%, rgba(230, 249, 255, 0.34) 0 0.9px, transparent 2.4px 12px),
+    var(--detail-water-texture);
+  background-repeat: no-repeat;
+  background-size: 150% 135%, 165% 150%, 120% 118%, 96% 96%, cover;
+  background-position: 64% 50%, 58% 50%, 65% 46%, 72% 78%, center;
+  opacity: 0;
+  clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 24%, #000 64%, transparent 84%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 24%, #000 64%, transparent 84%);
+  mix-blend-mode: screen;
+  filter: blur(0.35px) saturate(1.58) contrast(1.22);
+}
+
+.detail-panel .detail-content {
+  clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+}
+
+.detail-panel.is-open::before,
+.detail-panel.is-open .detail-content {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  opacity: 1;
+}
+
+.detail-panel.is-rippling-open::before {
+  animation: detailIceReferenceSurfaceIn 800ms var(--detail-ice-ease) both;
+}
+
+.detail-panel.is-rippling-open::after {
+  animation: detailIceReferenceSheetIn 820ms var(--detail-ice-ease) both;
+}
+
+.detail-panel.is-rippling-open .detail-content {
+  animation: detailIceReferenceContentIn 760ms var(--detail-ice-ease) both;
+}
+
+.detail-panel.is-rippling-close::before {
+  animation: detailIceReferenceSurfaceOut 660ms var(--detail-ice-ease) both;
+}
+
+.detail-panel.is-rippling-close::after {
+  animation: detailIceReferenceSheetOut 680ms var(--detail-ice-ease) both;
+}
+
+.detail-panel.is-rippling-close .detail-content {
+  animation: detailIceReferenceContentOut 620ms var(--detail-ice-ease) both;
+}
+
+.detail-pull-handle {
+  border-color: rgba(184, 232, 255, 0.28);
+  background-image:
+    linear-gradient(180deg, rgba(234, 250, 255, 0.18), rgba(35, 153, 203, 0.16)),
+    linear-gradient(90deg, rgba(0, 22, 38, 0.70), rgba(4, 13, 24, 0.90)),
+    var(--detail-water-texture);
+  background-size: 100% 100%, 100% 100%, 190% 190%;
+  background-position: center, center, 62% 44%;
+  background-blend-mode: screen, normal, soft-light;
+  box-shadow:
+    -16px 18px 42px rgba(0, 0, 0, 0.30),
+    inset 1px 0 0 rgba(235, 250, 255, 0.18),
+    0 0 24px rgba(83, 190, 235, 0.08);
+}
+
+.detail-pull-handle:hover {
+  border-color: rgba(215, 246, 255, 0.46);
+  background-position: center, center, 52% 36%;
+  box-shadow:
+    -18px 20px 46px rgba(0, 0, 0, 0.34),
+    inset 1px 0 0 rgba(245, 253, 255, 0.28),
+    0 0 32px rgba(93, 205, 249, 0.15);
+}
+
+@keyframes detailIceReferenceSurfaceIn {
+  0% {
+    opacity: 0.16;
+    clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+    transform: translate3d(1.3%, 0, 0) scaleX(0.996);
+    background-position: center, center, center, 76% 46%, 86% 48%;
+    filter: blur(1.2px) saturate(1.10) contrast(1.02);
+  }
+  18% {
+    opacity: 1;
+  }
+  38% {
+    clip-path: polygon(54% 0, 100% 0, 100% 100%, 47% 100%, 53% 85%, 43% 70%, 56% 57%, 44% 41%, 58% 24%);
+  }
+  68% {
+    clip-path: polygon(18% 0, 100% 0, 100% 100%, 11% 100%, 22% 83%, 8% 68%, 25% 54%, 10% 37%, 29% 18%);
+  }
+  100% {
+    opacity: 1;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    transform: translate3d(0, 0, 0) scaleX(1);
+    background-position: center, center, center, 46% 48%, center;
+    filter: blur(0) saturate(1.18) contrast(1.05);
+  }
+}
+
+@keyframes detailIceReferenceContentIn {
+  0% {
+    opacity: 0.18;
+    clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+    transform: translate3d(9px, 0, 0);
+  }
+  36% {
+    opacity: 0.72;
+    clip-path: polygon(58% 0, 100% 0, 100% 100%, 50% 100%, 55% 84%, 47% 67%, 58% 51%, 46% 36%, 60% 18%);
+  }
+  68% {
+    opacity: 0.95;
+    clip-path: polygon(20% 0, 100% 0, 100% 100%, 13% 100%, 24% 83%, 10% 68%, 28% 54%, 12% 37%, 31% 18%);
+  }
+  100% {
+    opacity: 1;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes detailIceReferenceSheetIn {
+  0% {
+    opacity: 0;
+    clip-path: polygon(92% 0, 100% 0, 100% 100%, 88% 100%, 92% 74%, 86% 52%, 94% 28%);
+    transform: translate3d(36%, 0, 0) scaleX(0.72) skewX(-3deg);
+    background-position: 82% 50%, 78% 50%, 82% 42%, 78% 76%, 92% 48%;
+  }
+  18% {
+    opacity: 0.78;
+  }
+  48% {
+    opacity: 0.55;
+    clip-path: polygon(34% 0, 100% 0, 100% 100%, 23% 100%, 35% 78%, 19% 58%, 39% 37%, 25% 18%);
+  }
+  100% {
+    opacity: 0;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    transform: translate3d(-42%, 0, 0) scaleX(1.10) skewX(-1deg);
+    background-position: 38% 50%, 34% 50%, 40% 42%, 45% 76%, 48% 48%;
+  }
+}
+
+@keyframes detailIceReferenceSurfaceOut {
+  0% {
+    opacity: 1;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    transform: translate3d(0, 0, 0) scaleX(1);
+    background-position: center, center, center, 46% 48%, center;
+  }
+  34% {
+    opacity: 0.94;
+    clip-path: polygon(34% 0, 100% 0, 100% 100%, 25% 100%, 38% 84%, 26% 68%, 43% 51%, 28% 34%, 46% 16%);
+  }
+  72% {
+    opacity: 0.46;
+    clip-path: polygon(74% 0, 100% 0, 100% 100%, 68% 100%, 78% 82%, 66% 64%, 82% 46%, 69% 28%, 86% 12%);
+  }
+  100% {
+    opacity: 0;
+    clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+    transform: translate3d(0.8%, 0, 0) scaleX(0.996);
+    background-position: center, center, center, 72% 48%, 82% 48%;
+  }
+}
+
+@keyframes detailIceReferenceContentOut {
+  0% {
+    opacity: 1;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    transform: translate3d(0, 0, 0);
+  }
+  34% {
+    opacity: 0.72;
+    clip-path: polygon(38% 0, 100% 0, 100% 100%, 30% 100%, 42% 83%, 30% 67%, 46% 51%, 31% 34%, 49% 17%);
+  }
+  100% {
+    opacity: 0;
+    clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+    transform: translate3d(7px, 0, 0);
+  }
+}
+
+@keyframes detailIceReferenceSheetOut {
+  0% {
+    opacity: 0.62;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    transform: translate3d(-34%, 0, 0) scaleX(1.08) skewX(1deg);
+    background-position: 34% 50%, 30% 50%, 38% 42%, 42% 76%, 44% 48%;
+  }
+  42% {
+    opacity: 0.52;
+    clip-path: polygon(44% 0, 100% 0, 100% 100%, 36% 100%, 48% 79%, 33% 59%, 52% 39%, 38% 19%);
+  }
+  100% {
+    opacity: 0;
+    clip-path: polygon(94% 0, 100% 0, 100% 100%, 91% 100%, 94% 76%, 88% 55%, 96% 30%);
+    transform: translate3d(34%, 0, 0) scaleX(0.76) skewX(3deg);
+    background-position: 78% 50%, 74% 50%, 80% 42%, 78% 76%, 90% 48%;
+  }
+}
+
+.detail-panel {
+  --detail-flow-ease: cubic-bezier(0.18, 0.92, 0.2, 1);
+}
+
+.detail-panel::before {
+  border-left: 1px solid rgba(218, 226, 255, 0.105);
+  background:
+    radial-gradient(circle at 0% 10%, rgba(var(--accent-rgb), 0.09), transparent 30%),
+    linear-gradient(145deg, rgba(218, 226, 255, 0.060), rgba(158, 142, 255, 0.014)),
+    rgba(5, 7, 16, 0.76);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: center;
+  background-blend-mode: normal;
+  box-shadow:
+    -34px 0 96px rgba(0, 0, 0, 0.44),
+    0 0 32px rgba(var(--accent-rgb), 0.028),
+    inset 0 1px 0 rgba(218, 226, 255, 0.080);
+  filter: none;
+  clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+}
+
+.detail-panel::after {
+  inset: -11% -18% -11% -32%;
+  background:
+    linear-gradient(118deg, transparent 0 36%, rgba(244, 253, 255, 0.72) 40%, rgba(91, 207, 250, 0.26) 43%, transparent 49%),
+    linear-gradient(132deg, transparent 0 50%, rgba(0, 22, 36, 0.62) 53%, rgba(236, 251, 255, 0.38) 56%, transparent 62%),
+    repeating-radial-gradient(ellipse at 60% 44%, rgba(239, 252, 255, 0.42) 0 1px, rgba(76, 190, 232, 0.16) 2px 3px, transparent 5px 15px),
+    repeating-radial-gradient(ellipse at 70% 72%, rgba(234, 249, 255, 0.28) 0 0.8px, transparent 2.2px 10px),
+    radial-gradient(ellipse at 58% 50%, rgba(149, 224, 255, 0.20), transparent 58%);
+  background-repeat: no-repeat;
+  background-size: 150% 135%, 165% 145%, 120% 115%, 96% 96%, 100% 100%;
+  background-position: 76% 48%, 70% 50%, 70% 44%, 72% 76%, center;
+  background-blend-mode: screen, normal, screen, screen, screen;
+  opacity: 0;
+  clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+  mix-blend-mode: normal;
+  filter: blur(0.35px) saturate(1.28) contrast(1.12);
+  transform-origin: 100% 50%;
+}
+
+.detail-panel .detail-content {
+  clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+}
+
+.detail-panel.is-open::before,
+.detail-panel.is-open .detail-content {
+  opacity: 1;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.detail-panel.is-rippling-open::before {
+  animation: detailWaterMotionSurfaceIn 920ms var(--detail-flow-ease) both;
+}
+
+.detail-panel.is-rippling-open::after {
+  animation: detailWaterMotionRippleIn 960ms var(--detail-flow-ease) both;
+}
+
+.detail-panel.is-rippling-open .detail-content {
+  animation: detailWaterMotionContentIn 860ms var(--detail-flow-ease) both;
+}
+
+.detail-panel.is-rippling-close::before {
+  animation: detailWaterMotionSurfaceOut 760ms var(--detail-flow-ease) both;
+}
+
+.detail-panel.is-rippling-close::after {
+  animation: detailWaterMotionRippleOut 820ms var(--detail-flow-ease) both;
+}
+
+.detail-panel.is-rippling-close .detail-content {
+  animation: detailWaterMotionContentOut 720ms var(--detail-flow-ease) both;
+}
+
+.detail-pull-handle {
+  background:
+    linear-gradient(180deg, rgba(var(--accent-rgb), 0.18), rgba(var(--champagne-rgb), 0.10)),
+    rgba(8, 10, 18, 0.86);
+  background-size: auto;
+  background-position: center;
+  background-blend-mode: normal;
+}
+
+.detail-pull-handle:hover {
+  background:
+    linear-gradient(180deg, rgba(var(--accent-rgb), 0.26), rgba(var(--champagne-rgb), 0.14)),
+    rgba(8, 10, 18, 0.94);
+  background-position: center;
+}
+
+@keyframes detailWaterMotionSurfaceIn {
+  0% {
+    opacity: 0.18;
+    clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+    transform: translate3d(10px, 0, 0) scaleX(0.985);
+    filter: blur(1.1px) saturate(1.02);
+  }
+  16% {
+    opacity: 1;
+    clip-path: polygon(82% 0, 100% 0, 100% 100%, 74% 100%, 82% 88%, 70% 76%, 83% 62%, 72% 50%, 85% 36%, 74% 23%, 88% 10%);
+  }
+  34% {
+    clip-path: polygon(56% 0, 100% 0, 100% 100%, 45% 100%, 57% 88%, 43% 73%, 61% 59%, 45% 45%, 64% 31%, 49% 16%);
+  }
+  58% {
+    clip-path: polygon(28% 0, 100% 0, 100% 100%, 15% 100%, 30% 86%, 12% 71%, 33% 56%, 14% 41%, 37% 25%, 20% 10%);
+  }
+  78% {
+    clip-path: polygon(7% 0, 100% 0, 100% 100%, 0 100%, 8% 85%, 0 72%, 11% 58%, 0 43%, 13% 28%, 1% 12%);
+  }
+  100% {
+    opacity: 1;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    transform: translate3d(0, 0, 0) scaleX(1);
+    filter: none;
+  }
+}
+
+@keyframes detailWaterMotionRippleIn {
+  0% {
+    opacity: 0;
+    clip-path: polygon(92% 0, 100% 0, 100% 100%, 88% 100%, 93% 76%, 86% 58%, 95% 38%, 89% 18%);
+    transform: translate3d(18%, 0, 0) scaleX(0.72) skewX(-2deg);
+    background-position: 92% 48%, 88% 50%, 88% 44%, 82% 76%, center;
+  }
+  14% {
+    opacity: 0.78;
+  }
+  34% {
+    opacity: 0.66;
+    clip-path: polygon(54% 0, 100% 0, 100% 100%, 40% 100%, 54% 82%, 36% 66%, 58% 50%, 40% 32%, 62% 14%);
+  }
+  58% {
+    opacity: 0.46;
+    clip-path: polygon(21% 0, 100% 0, 100% 100%, 6% 100%, 23% 84%, 2% 68%, 28% 52%, 5% 35%, 32% 17%);
+    transform: translate3d(-16%, 0, 0) scaleX(1.05) skewX(-1deg);
+    background-position: 50% 48%, 44% 50%, 48% 44%, 52% 76%, center;
+  }
+  100% {
+    opacity: 0;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    transform: translate3d(-42%, 0, 0) scaleX(1.12) skewX(0deg);
+    background-position: 22% 48%, 18% 50%, 22% 44%, 36% 76%, center;
+  }
+}
+
+@keyframes detailWaterMotionContentIn {
+  0% {
+    opacity: 0.16;
+    clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+    transform: translate3d(12px, 0, 0);
+  }
+  28% {
+    opacity: 0.70;
+    clip-path: polygon(58% 0, 100% 0, 100% 100%, 47% 100%, 58% 87%, 45% 72%, 62% 57%, 47% 43%, 65% 28%, 51% 13%);
+  }
+  62% {
+    opacity: 0.94;
+    clip-path: polygon(18% 0, 100% 0, 100% 100%, 6% 100%, 20% 86%, 4% 70%, 25% 56%, 6% 40%, 29% 24%, 12% 9%);
+  }
+  100% {
+    opacity: 1;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes detailWaterMotionSurfaceOut {
+  0% {
+    opacity: 1;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    transform: translate3d(0, 0, 0) scaleX(1);
+    filter: none;
+  }
+  30% {
+    opacity: 0.92;
+    clip-path: polygon(31% 0, 100% 0, 100% 100%, 19% 100%, 33% 86%, 17% 70%, 38% 55%, 19% 39%, 42% 22%, 26% 8%);
+  }
+  62% {
+    opacity: 0.56;
+    clip-path: polygon(69% 0, 100% 0, 100% 100%, 58% 100%, 71% 84%, 56% 67%, 76% 50%, 59% 33%, 80% 16%);
+    filter: blur(0.45px) saturate(1.04);
+  }
+  100% {
+    opacity: 0;
+    clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+    transform: translate3d(8px, 0, 0) scaleX(0.988);
+    filter: blur(1px) saturate(1.02);
+  }
+}
+
+@keyframes detailWaterMotionRippleOut {
+  0% {
+    opacity: 0.68;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    transform: translate3d(-34%, 0, 0) scaleX(1.10) skewX(1deg);
+    background-position: 26% 48%, 20% 50%, 26% 44%, 36% 76%, center;
+  }
+  38% {
+    opacity: 0.58;
+    clip-path: polygon(42% 0, 100% 0, 100% 100%, 31% 100%, 44% 82%, 28% 65%, 48% 48%, 33% 31%, 52% 14%);
+  }
+  72% {
+    opacity: 0.34;
+    clip-path: polygon(77% 0, 100% 0, 100% 100%, 66% 100%, 78% 81%, 64% 63%, 82% 45%, 68% 27%, 86% 10%);
+    transform: translate3d(8%, 0, 0) scaleX(0.90) skewX(2deg);
+    background-position: 74% 48%, 70% 50%, 74% 44%, 76% 76%, center;
+  }
+  100% {
+    opacity: 0;
+    clip-path: polygon(95% 0, 100% 0, 100% 100%, 91% 100%, 95% 76%, 88% 58%, 97% 36%, 90% 16%);
+    transform: translate3d(26%, 0, 0) scaleX(0.70) skewX(3deg);
+    background-position: 94% 48%, 90% 50%, 88% 44%, 84% 76%, center;
+  }
+}
+
+@keyframes detailWaterMotionContentOut {
+  0% {
+    opacity: 1;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    transform: translate3d(0, 0, 0);
+  }
+  30% {
+    opacity: 0.76;
+    clip-path: polygon(34% 0, 100% 0, 100% 100%, 22% 100%, 36% 86%, 20% 70%, 41% 55%, 22% 39%, 45% 22%, 29% 8%);
+  }
+  100% {
+    opacity: 0;
+    clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+    transform: translate3d(9px, 0, 0);
+  }
+}
+
+.detail-panel::before,
+.detail-panel .detail-content {
+  clip-path: ellipse(0% 72% at 100% 50%);
+}
+
+.detail-panel::after {
+  clip-path: ellipse(0% 82% at 100% 50%);
+}
+
+.detail-panel.is-open::before,
+.detail-panel.is-open .detail-content {
+  clip-path: ellipse(172% 132% at 100% 50%);
+}
+
+.detail-panel.is-rippling-open::before {
+  animation: detailWaterMotionSurfaceIn 940ms var(--detail-flow-ease) both;
+}
+
+.detail-panel.is-rippling-open::after {
+  animation: detailWaterMotionRippleIn 980ms var(--detail-flow-ease) both;
+}
+
+.detail-panel.is-rippling-open .detail-content {
+  animation: detailWaterMotionContentIn 880ms var(--detail-flow-ease) both;
+}
+
+.detail-panel.is-rippling-close::before {
+  animation: detailWaterMotionSurfaceOut 780ms var(--detail-flow-ease) both;
+}
+
+.detail-panel.is-rippling-close::after {
+  animation: detailWaterMotionRippleOut 840ms var(--detail-flow-ease) both;
+}
+
+.detail-panel.is-rippling-close .detail-content {
+  animation: detailWaterMotionContentOut 740ms var(--detail-flow-ease) both;
+}
+
+@keyframes detailWaterMotionSurfaceIn {
+  0% {
+    opacity: 0.14;
+    clip-path: ellipse(0% 68% at 100% 50%);
+    transform: translate3d(10px, 0, 0) scaleX(0.986);
+    filter: blur(1px) saturate(1.02);
+  }
+  18% {
+    opacity: 1;
+    clip-path: ellipse(34% 76% at 100% 49%);
+  }
+  42% {
+    clip-path: ellipse(78% 92% at 96% 51%);
+  }
+  68% {
+    clip-path: ellipse(128% 116% at 104% 49%);
+    filter: blur(0.28px) saturate(1.04);
+  }
+  100% {
+    opacity: 1;
+    clip-path: ellipse(172% 132% at 100% 50%);
+    transform: translate3d(0, 0, 0) scaleX(1);
+    filter: none;
+  }
+}
+
+@keyframes detailWaterMotionRippleIn {
+  0% {
+    opacity: 0;
+    clip-path: ellipse(0% 74% at 98% 50%);
+    transform: translate3d(18%, 0, 0) scaleX(0.72) skewX(-1.2deg);
+    background-position: 92% 48%, 88% 50%, 88% 44%, 82% 76%, center;
+  }
+  16% {
+    opacity: 0.72;
+    clip-path: ellipse(22% 84% at 96% 50%);
+  }
+  40% {
+    opacity: 0.58;
+    clip-path: ellipse(56% 104% at 86% 49%);
+  }
+  66% {
+    opacity: 0.34;
+    clip-path: ellipse(96% 128% at 74% 51%);
+    transform: translate3d(-16%, 0, 0) scaleX(1.04) skewX(-0.4deg);
+    background-position: 50% 48%, 44% 50%, 48% 44%, 52% 76%, center;
+  }
+  100% {
+    opacity: 0;
+    clip-path: ellipse(132% 150% at 58% 50%);
+    transform: translate3d(-42%, 0, 0) scaleX(1.10) skewX(0deg);
+    background-position: 22% 48%, 18% 50%, 22% 44%, 36% 76%, center;
+  }
+}
+
+@keyframes detailWaterMotionContentIn {
+  0% {
+    opacity: 0.16;
+    clip-path: ellipse(0% 68% at 100% 50%);
+    transform: translate3d(12px, 0, 0);
+  }
+  24% {
+    opacity: 0.66;
+    clip-path: ellipse(36% 80% at 100% 50%);
+  }
+  58% {
+    opacity: 0.94;
+    clip-path: ellipse(108% 110% at 98% 50%);
+  }
+  100% {
+    opacity: 1;
+    clip-path: ellipse(172% 132% at 100% 50%);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes detailWaterMotionSurfaceOut {
+  0% {
+    opacity: 1;
+    clip-path: ellipse(172% 132% at 0% 50%);
+    transform: translate3d(0, 0, 0) scaleX(1);
+    filter: none;
+  }
+  28% {
+    opacity: 0.94;
+    clip-path: ellipse(114% 118% at 28% 50%);
+  }
+  62% {
+    opacity: 0.58;
+    clip-path: ellipse(52% 92% at 74% 50%);
+    filter: blur(0.35px) saturate(1.04);
+  }
+  100% {
+    opacity: 0;
+    clip-path: ellipse(0% 70% at 100% 50%);
+    transform: translate3d(8px, 0, 0) scaleX(0.99);
+    filter: blur(0.9px) saturate(1.02);
+  }
+}
+
+@keyframes detailWaterMotionRippleOut {
+  0% {
+    opacity: 0.60;
+    clip-path: ellipse(138% 150% at 30% 50%);
+    transform: translate3d(-34%, 0, 0) scaleX(1.08) skewX(0.6deg);
+    background-position: 26% 48%, 20% 50%, 26% 44%, 36% 76%, center;
+  }
+  36% {
+    opacity: 0.50;
+    clip-path: ellipse(76% 118% at 62% 50%);
+  }
+  72% {
+    opacity: 0.28;
+    clip-path: ellipse(30% 88% at 90% 50%);
+    transform: translate3d(8%, 0, 0) scaleX(0.90) skewX(1.1deg);
+    background-position: 74% 48%, 70% 50%, 74% 44%, 76% 76%, center;
+  }
+  100% {
+    opacity: 0;
+    clip-path: ellipse(0% 74% at 100% 50%);
+    transform: translate3d(26%, 0, 0) scaleX(0.72) skewX(1.6deg);
+    background-position: 94% 48%, 90% 50%, 88% 44%, 84% 76%, center;
+  }
+}
+
+@keyframes detailWaterMotionContentOut {
+  0% {
+    opacity: 1;
+    clip-path: ellipse(172% 132% at 0% 50%);
+    transform: translate3d(0, 0, 0);
+  }
+  30% {
+    opacity: 0.76;
+    clip-path: ellipse(112% 116% at 26% 50%);
+  }
+  100% {
+    opacity: 0;
+    clip-path: ellipse(0% 70% at 100% 50%);
+    transform: translate3d(9px, 0, 0);
+  }
+}
+
+.detail-panel {
+  --detail-soft-ease: cubic-bezier(0.2, 0.86, 0.18, 1);
+}
+
+.detail-panel::before,
+.detail-panel .detail-content {
+  clip-path: ellipse(0% 88% at 100% 50%);
+}
+
+.detail-panel::after {
+  clip-path: ellipse(0% 104% at 100% 50%);
+  filter: blur(9px) saturate(1.18);
+  opacity: 0;
+}
+
+.detail-panel.is-open::before,
+.detail-panel.is-open .detail-content {
+  clip-path: ellipse(190% 150% at 100% 50%);
+}
+
+.detail-panel.is-rippling-open::before {
+  animation: detailWaterSoftSurfaceIn 980ms var(--detail-soft-ease) both;
+}
+
+.detail-panel.is-rippling-open::after {
+  animation: detailWaterSoftCrestIn 1040ms var(--detail-soft-ease) both;
+}
+
+.detail-panel.is-rippling-open .detail-content {
+  animation: detailWaterSoftContentIn 920ms var(--detail-soft-ease) both;
+}
+
+.detail-panel.is-rippling-close::before {
+  animation: detailWaterSoftSurfaceOut 820ms var(--detail-soft-ease) both;
+}
+
+.detail-panel.is-rippling-close::after {
+  animation: detailWaterSoftCrestOut 900ms var(--detail-soft-ease) both;
+}
+
+.detail-panel.is-rippling-close .detail-content {
+  animation: detailWaterSoftContentOut 780ms var(--detail-soft-ease) both;
+}
+
+@keyframes detailWaterSoftSurfaceIn {
+  0% {
+    opacity: 0.12;
+    clip-path: ellipse(0% 88% at 100% 50%);
+    transform: translate3d(10px, 0, 0) scaleX(0.985);
+    filter: blur(1.4px);
+  }
+  20% {
+    opacity: 1;
+    clip-path: ellipse(42% 104% at 102% 50%);
+    filter: blur(0.9px);
+  }
+  48% {
+    clip-path: ellipse(96% 126% at 100% 50%);
+    filter: blur(0.45px);
+  }
+  76% {
+    clip-path: ellipse(154% 142% at 101% 50%);
+  }
+  100% {
+    opacity: 1;
+    clip-path: ellipse(190% 150% at 100% 50%);
+    transform: translate3d(0, 0, 0) scaleX(1);
+    filter: none;
+  }
+}
+
+@keyframes detailWaterSoftCrestIn {
+  0% {
+    opacity: 0;
+    clip-path: ellipse(0% 108% at 100% 50%);
+    transform: translate3d(15%, 0, 0) scaleX(0.78);
+    background-position: 94% 48%, 90% 50%, 88% 44%, 82% 76%, center;
+  }
+  18% {
+    opacity: 0.50;
+    clip-path: ellipse(28% 116% at 98% 50%);
+  }
+  46% {
+    opacity: 0.38;
+    clip-path: ellipse(74% 136% at 88% 50%);
+  }
+  76% {
+    opacity: 0.18;
+    clip-path: ellipse(118% 154% at 72% 50%);
+    transform: translate3d(-18%, 0, 0) scaleX(1.04);
+    background-position: 50% 48%, 44% 50%, 48% 44%, 52% 76%, center;
+  }
+  100% {
+    opacity: 0;
+    clip-path: ellipse(148% 170% at 58% 50%);
+    transform: translate3d(-38%, 0, 0) scaleX(1.10);
+    background-position: 22% 48%, 18% 50%, 22% 44%, 36% 76%, center;
+  }
+}
+
+@keyframes detailWaterSoftContentIn {
+  0% {
+    opacity: 0.14;
+    clip-path: ellipse(0% 88% at 100% 50%);
+    transform: translate3d(10px, 0, 0);
+  }
+  28% {
+    opacity: 0.68;
+    clip-path: ellipse(48% 106% at 100% 50%);
+  }
+  66% {
+    opacity: 0.95;
+    clip-path: ellipse(132% 132% at 100% 50%);
+  }
+  100% {
+    opacity: 1;
+    clip-path: ellipse(190% 150% at 100% 50%);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes detailWaterSoftSurfaceOut {
+  0% {
+    opacity: 1;
+    clip-path: ellipse(190% 150% at 0% 50%);
+    transform: translate3d(0, 0, 0) scaleX(1);
+    filter: none;
+  }
+  30% {
+    opacity: 0.92;
+    clip-path: ellipse(136% 138% at 24% 50%);
+    filter: blur(0.25px);
+  }
+  66% {
+    opacity: 0.52;
+    clip-path: ellipse(62% 112% at 72% 50%);
+    filter: blur(0.7px);
+  }
+  100% {
+    opacity: 0;
+    clip-path: ellipse(0% 88% at 100% 50%);
+    transform: translate3d(8px, 0, 0) scaleX(0.99);
+    filter: blur(1.2px);
+  }
+}
+
+@keyframes detailWaterSoftCrestOut {
+  0% {
+    opacity: 0.46;
+    clip-path: ellipse(148% 170% at 32% 50%);
+    transform: translate3d(-32%, 0, 0) scaleX(1.08);
+    background-position: 26% 48%, 20% 50%, 26% 44%, 36% 76%, center;
+  }
+  38% {
+    opacity: 0.34;
+    clip-path: ellipse(92% 142% at 62% 50%);
+  }
+  74% {
+    opacity: 0.18;
+    clip-path: ellipse(34% 112% at 92% 50%);
+    transform: translate3d(9%, 0, 0) scaleX(0.90);
+    background-position: 74% 48%, 70% 50%, 74% 44%, 76% 76%, center;
+  }
+  100% {
+    opacity: 0;
+    clip-path: ellipse(0% 104% at 100% 50%);
+    transform: translate3d(24%, 0, 0) scaleX(0.74);
+    background-position: 94% 48%, 90% 50%, 88% 44%, 84% 76%, center;
+  }
+}
+
+@keyframes detailWaterSoftContentOut {
+  0% {
+    opacity: 1;
+    clip-path: ellipse(190% 150% at 0% 50%);
+    transform: translate3d(0, 0, 0);
+  }
+  32% {
+    opacity: 0.74;
+    clip-path: ellipse(134% 136% at 24% 50%);
+  }
+  100% {
+    opacity: 0;
+    clip-path: ellipse(0% 88% at 100% 50%);
+    transform: translate3d(8px, 0, 0);
+  }
+}
+
+@property --detail-mask-radius {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+.detail-panel {
+  --detail-mask-radius: 0px;
+  --detail-wave-radius: 920px;
+  --detail-wave-radius-24: 220px;
+  --detail-wave-radius-48: 440px;
+  --detail-wave-radius-76: 700px;
+  --detail-edge-feather: 38px;
+  --detail-crest-width: 82px;
+  --detail-ripple-bg-width: 920px;
+  --detail-ripple-bg-height: 920px;
+  --detail-sized-ease: cubic-bezier(0.18, 0.88, 0.2, 1);
+}
+
+.detail-panel::before,
+.detail-panel .detail-content {
+  clip-path: none !important;
+  mask-image:
+    radial-gradient(
+      circle at 100% 50%,
+      #000 0 max(0px, calc(var(--detail-mask-radius) - var(--detail-edge-feather))),
+      rgba(0, 0, 0, 0.72) max(0px, calc(var(--detail-mask-radius) - 1px)),
+      transparent var(--detail-mask-radius)
+    );
+  -webkit-mask-image:
+    radial-gradient(
+      circle at 100% 50%,
+      #000 0 max(0px, calc(var(--detail-mask-radius) - var(--detail-edge-feather))),
+      rgba(0, 0, 0, 0.72) max(0px, calc(var(--detail-mask-radius) - 1px)),
+      transparent var(--detail-mask-radius)
+    );
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  will-change: --detail-mask-radius, opacity, transform, filter;
+}
+
+.detail-panel::after {
+  clip-path: none !important;
+  background:
+    linear-gradient(118deg, transparent 0 36%, rgba(244, 253, 255, 0.58) 40%, rgba(91, 207, 250, 0.22) 43%, transparent 50%),
+    linear-gradient(132deg, transparent 0 50%, rgba(0, 22, 36, 0.44) 53%, rgba(236, 251, 255, 0.28) 57%, transparent 64%),
+    repeating-radial-gradient(ellipse at 60% 44%, rgba(239, 252, 255, 0.34) 0 0.8px, rgba(76, 190, 232, 0.12) 2px 3px, transparent 5px 15px),
+    radial-gradient(ellipse at 58% 50%, rgba(149, 224, 255, 0.16), transparent 58%);
+  background-size:
+    var(--detail-ripple-bg-width) var(--detail-ripple-bg-height),
+    var(--detail-ripple-bg-width) var(--detail-ripple-bg-height),
+    var(--detail-ripple-bg-width) var(--detail-ripple-bg-height),
+    100% 100%;
+  background-position: 88% 48%, 84% 50%, 84% 44%, center;
+  opacity: 0;
+  filter: blur(11px) saturate(1.12);
+  mask-image:
+    radial-gradient(
+      circle at 100% 50%,
+      transparent 0 max(0px, calc(var(--detail-mask-radius) - var(--detail-crest-width))),
+      rgba(0, 0, 0, 0.70) max(0px, calc(var(--detail-mask-radius) - 18px)),
+      #000 var(--detail-mask-radius),
+      transparent calc(var(--detail-mask-radius) + var(--detail-crest-width))
+    );
+  -webkit-mask-image:
+    radial-gradient(
+      circle at 100% 50%,
+      transparent 0 max(0px, calc(var(--detail-mask-radius) - var(--detail-crest-width))),
+      rgba(0, 0, 0, 0.70) max(0px, calc(var(--detail-mask-radius) - 18px)),
+      #000 var(--detail-mask-radius),
+      transparent calc(var(--detail-mask-radius) + var(--detail-crest-width))
+    );
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  will-change: --detail-mask-radius, opacity, transform, background-position, filter;
+}
+
+.detail-panel.is-open {
+  --detail-mask-radius: var(--detail-wave-radius);
+}
+
+.detail-panel.is-open::before,
+.detail-panel.is-open .detail-content {
+  opacity: 1;
+}
+
+.detail-panel.is-rippling-open::before {
+  animation: detailSizedWaterSurfaceIn 1120ms var(--detail-sized-ease) both;
+}
+
+.detail-panel.is-rippling-open::after {
+  animation: detailSizedWaterCrestIn 1160ms var(--detail-sized-ease) both;
+}
+
+.detail-panel.is-rippling-open .detail-content {
+  animation: detailSizedWaterContentIn 1040ms var(--detail-sized-ease) both;
+}
+
+.detail-panel.is-rippling-close::before {
+  animation: detailSizedWaterSurfaceOut 920ms var(--detail-sized-ease) both;
+}
+
+.detail-panel.is-rippling-close::after {
+  animation: detailSizedWaterCrestOut 960ms var(--detail-sized-ease) both;
+}
+
+.detail-panel.is-rippling-close .detail-content {
+  animation: detailSizedWaterContentOut 860ms var(--detail-sized-ease) both;
+}
+
+@keyframes detailSizedWaterSurfaceIn {
+  0% {
+    --detail-mask-radius: 0px;
+    opacity: 0.08;
+    transform: translate3d(8px, 0, 0) scaleX(0.992);
+    filter: blur(1.2px);
+  }
+  18% {
+    --detail-mask-radius: var(--detail-wave-radius-24);
+    opacity: 1;
+    filter: blur(0.8px);
+  }
+  48% {
+    --detail-mask-radius: var(--detail-wave-radius-48);
+    filter: blur(0.42px);
+  }
+  76% {
+    --detail-mask-radius: var(--detail-wave-radius-76);
+    filter: blur(0.18px);
+  }
+  100% {
+    --detail-mask-radius: var(--detail-wave-radius);
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scaleX(1);
+    filter: none;
+  }
+}
+
+@keyframes detailSizedWaterCrestIn {
+  0% {
+    --detail-mask-radius: 0px;
+    opacity: 0;
+    transform: translate3d(14%, 0, 0) scaleX(0.86);
+    background-position: 96% 48%, 92% 50%, 90% 44%, center;
+  }
+  16% {
+    --detail-mask-radius: var(--detail-wave-radius-24);
+    opacity: 0.42;
+  }
+  46% {
+    --detail-mask-radius: var(--detail-wave-radius-48);
+    opacity: 0.32;
+    background-position: 72% 48%, 68% 50%, 66% 44%, center;
+  }
+  76% {
+    --detail-mask-radius: var(--detail-wave-radius-76);
+    opacity: 0.16;
+    transform: translate3d(-14%, 0, 0) scaleX(1.03);
+    background-position: 48% 48%, 44% 50%, 44% 44%, center;
+  }
+  100% {
+    --detail-mask-radius: var(--detail-wave-radius);
+    opacity: 0;
+    transform: translate3d(-30%, 0, 0) scaleX(1.08);
+    background-position: 24% 48%, 20% 50%, 22% 44%, center;
+  }
+}
+
+@keyframes detailSizedWaterContentIn {
+  0% {
+    --detail-mask-radius: 0px;
+    opacity: 0.10;
+    transform: translate3d(10px, 0, 0);
+  }
+  22% {
+    --detail-mask-radius: var(--detail-wave-radius-24);
+    opacity: 0.54;
+  }
+  58% {
+    --detail-mask-radius: var(--detail-wave-radius-48);
+    opacity: 0.88;
+  }
+  100% {
+    --detail-mask-radius: var(--detail-wave-radius);
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes detailSizedWaterSurfaceOut {
+  0% {
+    --detail-mask-radius: var(--detail-wave-radius);
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scaleX(1);
+    filter: none;
+  }
+  32% {
+    --detail-mask-radius: var(--detail-wave-radius-76);
+    opacity: 0.90;
+    filter: blur(0.24px);
+  }
+  68% {
+    --detail-mask-radius: var(--detail-wave-radius-48);
+    opacity: 0.52;
+    filter: blur(0.7px);
+  }
+  100% {
+    --detail-mask-radius: 0px;
+    opacity: 0;
+    transform: translate3d(8px, 0, 0) scaleX(0.992);
+    filter: blur(1.2px);
+  }
+}
+
+@keyframes detailSizedWaterCrestOut {
+  0% {
+    --detail-mask-radius: var(--detail-wave-radius);
+    opacity: 0.36;
+    transform: translate3d(-26%, 0, 0) scaleX(1.08);
+    background-position: 30% 48%, 26% 50%, 28% 44%, center;
+  }
+  38% {
+    --detail-mask-radius: var(--detail-wave-radius-76);
+    opacity: 0.30;
+    background-position: 52% 48%, 48% 50%, 48% 44%, center;
+  }
+  74% {
+    --detail-mask-radius: var(--detail-wave-radius-48);
+    opacity: 0.15;
+    transform: translate3d(9%, 0, 0) scaleX(0.92);
+    background-position: 76% 48%, 72% 50%, 72% 44%, center;
+  }
+  100% {
+    --detail-mask-radius: 0px;
+    opacity: 0;
+    transform: translate3d(22%, 0, 0) scaleX(0.78);
+    background-position: 96% 48%, 92% 50%, 90% 44%, center;
+  }
+}
+
+@keyframes detailSizedWaterContentOut {
+  0% {
+    --detail-mask-radius: var(--detail-wave-radius);
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  34% {
+    --detail-mask-radius: var(--detail-wave-radius-76);
+    opacity: 0.72;
+  }
+  100% {
+    --detail-mask-radius: 0px;
+    opacity: 0;
+    transform: translate3d(8px, 0, 0);
+  }
+}
+
+.detail-panel {
+  --detail-sized-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.detail-panel::before,
+.detail-panel::after,
+.detail-panel .detail-content {
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.detail-panel::before,
+.detail-panel .detail-content {
+  mask-mode: alpha;
+  -webkit-mask-mode: alpha;
+}
+
+.detail-panel.is-rippling-open::before {
+  animation: detailSizedWaterSurfaceIn 820ms var(--detail-sized-ease) both;
+}
+
+.detail-panel.is-rippling-open::after {
+  animation: detailSizedWaterCrestIn 860ms var(--detail-sized-ease) both;
+}
+
+.detail-panel.is-rippling-open .detail-content {
+  animation: detailSizedWaterContentIn 760ms var(--detail-sized-ease) both;
+}
+
+.detail-panel.is-rippling-close::before {
+  animation: detailSizedWaterSurfaceOut 660ms var(--detail-sized-ease) both;
+}
+
+.detail-panel.is-rippling-close::after {
+  animation: detailSizedWaterCrestOut 700ms var(--detail-sized-ease) both;
+}
+
+.detail-panel.is-rippling-close .detail-content {
+  animation: detailSizedWaterContentOut 620ms var(--detail-sized-ease) both;
+}
+
+@keyframes detailSizedWaterSurfaceIn {
+  0% {
+    --detail-mask-radius: 0px;
+    opacity: 0.10;
+    transform: translate3d(6px, 0, 0) scaleX(0.994);
+    filter: blur(0.9px);
+  }
+  52% {
+    opacity: 1;
+    filter: blur(0.22px);
+  }
+  100% {
+    --detail-mask-radius: var(--detail-wave-radius);
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scaleX(1);
+    filter: none;
+  }
+}
+
+@keyframes detailSizedWaterCrestIn {
+  0% {
+    --detail-mask-radius: 0px;
+    opacity: 0;
+    transform: translate3d(10%, 0, 0) scaleX(0.90);
+    background-position: 96% 48%, 92% 50%, 90% 44%, center;
+  }
+  24% {
+    opacity: 0.36;
+  }
+  70% {
+    opacity: 0.16;
+    transform: translate3d(-10%, 0, 0) scaleX(1.02);
+    background-position: 52% 48%, 48% 50%, 48% 44%, center;
+  }
+  100% {
+    --detail-mask-radius: var(--detail-wave-radius);
+    opacity: 0;
+    transform: translate3d(-24%, 0, 0) scaleX(1.06);
+    background-position: 24% 48%, 20% 50%, 22% 44%, center;
+  }
+}
+
+@keyframes detailSizedWaterContentIn {
+  0% {
+    --detail-mask-radius: 0px;
+    opacity: 0.14;
+    transform: translate3d(7px, 0, 0);
+  }
+  46% {
+    opacity: 0.86;
+  }
+  100% {
+    --detail-mask-radius: var(--detail-wave-radius);
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes detailSizedWaterSurfaceOut {
+  0% {
+    --detail-mask-radius: var(--detail-wave-radius);
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scaleX(1);
+    filter: none;
+  }
+  42% {
+    opacity: 0.72;
+    filter: blur(0.28px);
+  }
+  100% {
+    --detail-mask-radius: 0px;
+    opacity: 0;
+    transform: translate3d(6px, 0, 0) scaleX(0.994);
+    filter: blur(0.95px);
+  }
+}
+
+@keyframes detailSizedWaterCrestOut {
+  0% {
+    --detail-mask-radius: var(--detail-wave-radius);
+    opacity: 0.34;
+    transform: translate3d(-22%, 0, 0) scaleX(1.06);
+    background-position: 30% 48%, 26% 50%, 28% 44%, center;
+  }
+  62% {
+    opacity: 0.16;
+    transform: translate3d(7%, 0, 0) scaleX(0.92);
+    background-position: 74% 48%, 70% 50%, 72% 44%, center;
+  }
+  100% {
+    --detail-mask-radius: 0px;
+    opacity: 0;
+    transform: translate3d(18%, 0, 0) scaleX(0.82);
+    background-position: 96% 48%, 92% 50%, 90% 44%, center;
+  }
+}
+
+@keyframes detailSizedWaterContentOut {
+  0% {
+    --detail-mask-radius: var(--detail-wave-radius);
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  42% {
+    opacity: 0.66;
+  }
+  100% {
+    --detail-mask-radius: 0px;
+    opacity: 0;
+    transform: translate3d(6px, 0, 0);
+  }
+}
+
+.detail-panel {
+  --detail-fluid-ease: cubic-bezier(0.16, 1, 0.28, 1);
+  --detail-fluid-close-ease: cubic-bezier(0.2, 0.86, 0.22, 1);
+  --detail-wave-travel: 920px;
+  --detail-wave-travel-neg: -920px;
+  isolation: isolate;
+  transform: translate3d(calc(100% + 18px), 0, 0);
+  transform-origin: right center;
+  transition: transform 720ms var(--detail-fluid-ease) !important;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: transparent !important;
+  border-left-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.detail-panel.is-open,
+.detail-panel.is-rippling-open {
+  transform: translate3d(0, 0, 0);
+}
+
+.detail-panel.is-rippling-close {
+  transform: translate3d(calc(100% + 18px), 0, 0);
+  transition: transform 560ms var(--detail-fluid-close-ease) !important;
+}
+
+.detail-panel::before {
+  inset: 0;
+  z-index: 0;
+  opacity: 1;
+  clip-path: none !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+  transform: translate3d(0, 0, 0) scaleX(1);
+  transform-origin: right center;
+  will-change: transform, opacity;
+  border-left: 1px solid rgba(218, 226, 255, 0.11);
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse at 4% 12%, rgba(229, 238, 255, 0.105), transparent 34%),
+    radial-gradient(ellipse at 72% 78%, rgba(var(--accent-rgb), 0.085), transparent 46%),
+    linear-gradient(118deg, rgba(218, 226, 255, 0.068), rgba(143, 166, 255, 0.020) 42%, rgba(5, 7, 16, 0.10)),
+    rgba(5, 7, 16, 0.82);
+  box-shadow:
+    -34px 0 92px rgba(0, 0, 0, 0.43),
+    -10px 0 34px rgba(var(--accent-rgb), 0.045),
+    inset 1px 0 0 rgba(218, 226, 255, 0.075),
+    inset 0 1px 0 rgba(255, 255, 255, 0.050);
+  backdrop-filter: blur(16px) saturate(1.08);
+  -webkit-backdrop-filter: blur(16px) saturate(1.08);
+  mix-blend-mode: normal;
+}
+
+.detail-panel.is-rippling-open::before,
+.detail-panel.is-rippling-close::before {
+  backdrop-filter: blur(11px) saturate(1.04);
+  -webkit-backdrop-filter: blur(11px) saturate(1.04);
+}
+
+.detail-panel::after {
+  inset: auto;
+  top: -9%;
+  right: calc(0px - var(--detail-crest-width));
+  bottom: -9%;
+  width: calc(var(--detail-crest-width) + 108px);
+  z-index: 3;
+  opacity: 0;
+  clip-path: none !important;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%) !important;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%) !important;
+  transform: translate3d(0, 0, 0) scaleX(0.92);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  pointer-events: none;
+  border-radius: 999px;
+  background:
+    radial-gradient(ellipse at 48% 50%, rgba(246, 252, 255, 0.78), rgba(169, 221, 255, 0.28) 28%, transparent 62%),
+    linear-gradient(90deg, transparent 0%, rgba(229, 242, 255, 0.16) 24%, rgba(245, 252, 255, 0.54) 50%, rgba(var(--accent-rgb), 0.16) 72%, transparent 100%),
+    repeating-linear-gradient(104deg, transparent 0 13px, rgba(236, 250, 255, 0.22) 14px 15px, rgba(var(--accent-rgb), 0.12) 16px 17px, transparent 18px 34px),
+    repeating-linear-gradient(76deg, transparent 0 22px, rgba(10, 24, 40, 0.32) 23px 24px, rgba(245, 252, 255, 0.16) 25px 26px, transparent 27px 48px);
+  box-shadow:
+    -24px 0 42px rgba(185, 224, 255, 0.11),
+    20px 0 38px rgba(var(--accent-rgb), 0.12);
+  filter: blur(9px) saturate(1.22);
+  mix-blend-mode: screen;
+}
+
+.detail-panel .detail-content {
+  z-index: 2;
+  opacity: 0;
+  clip-path: none !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+  transform: translate3d(18px, 0, 0) scale(0.996);
+  transform-origin: right center;
+  transition: none !important;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.detail-panel.is-open .detail-content {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.detail-panel.is-rippling-open::before {
+  animation: detailFluidSurfaceIn 720ms var(--detail-fluid-ease) both;
+}
+
+.detail-panel.is-rippling-open::after {
+  animation: detailFluidCrestIn 760ms var(--detail-fluid-ease) both;
+}
+
+.detail-panel.is-rippling-open .detail-content {
+  animation: detailFluidContentIn 650ms var(--detail-fluid-ease) both;
+}
+
+.detail-panel.is-rippling-close::before {
+  animation: detailFluidSurfaceOut 560ms var(--detail-fluid-close-ease) both;
+}
+
+.detail-panel.is-rippling-close::after {
+  animation: detailFluidCrestOut 620ms var(--detail-fluid-close-ease) both;
+}
+
+.detail-panel.is-rippling-close .detail-content {
+  animation: detailFluidContentOut 460ms var(--detail-fluid-close-ease) both;
+  pointer-events: none;
+}
+
+.detail-panel .detail-pull-handle {
+  transform: translate3d(-100%, -50%, 0);
+  will-change: transform;
+  transition:
+    transform 360ms var(--detail-fluid-ease),
+    border-color 220ms ease,
+    background 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.detail-panel .detail-pull-handle:hover {
+  transform: translate3d(calc(-100% - 6px), -50%, 0);
+}
+
+.detail-panel.is-rippling-close .detail-pull-handle {
+  transform: translate3d(-100%, -50%, 0) !important;
+  transition:
+    transform 560ms var(--detail-fluid-close-ease) !important,
+    border-color 180ms ease,
+    background 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.detail-panel.is-rippling-close .detail-pull-handle:hover {
+  transform: translate3d(-100%, -50%, 0) !important;
+}
+
+@keyframes detailFluidSurfaceIn {
+  0% {
+    opacity: 0.78;
+    transform: translate3d(20px, 0, 0) scaleX(0.968);
+  }
+  42% {
+    opacity: 1;
+    transform: translate3d(5px, 0, 0) scaleX(1.006);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scaleX(1);
+  }
+}
+
