@@ -36,10 +36,29 @@ jobs:
       - name: Build macOS app (dmg + zip, arm64 + x64)
         run: npx electron-builder --mac --publish never
         env:
-          # No Apple Developer certificate on CI: skip code signing / notarization.
-          # The DMG will be unsigned — on first launch macOS Gatekeeper will warn;
-          # right-click the app and choose "Open" to run it.
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          # 有证书密钥时走 Developer ID 签名 + 公证；没有时由 scripts/mac-after-pack.cjs
+          # 自动做 ad-hoc 签名（arm64 未签名会被系统判为“已损坏”）
+          CSC_LINK: ${{ secrets.MAC_CERT_P12 }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          CSC_IDENTITY_AUTO_DISCOVERY: ${{ secrets.MAC_CERT_P12 != '' && 'true' || 'false' }}
+
+      - name: Build unpacked app for signature verification
+        run: npx electron-builder --mac dir --publish never
+        env:
+          # 有证书密钥时走 Developer ID 签名 + 公证；没有时由 scripts/mac-after-pack.cjs
+          # 自动做 ad-hoc 签名（arm64 未签名会被系统判为“已损坏”）
+          CSC_LINK: ${{ secrets.MAC_CERT_P12 }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          CSC_IDENTITY_AUTO_DISCOVERY: ${{ secrets.MAC_CERT_P12 != '' && 'true' || 'false' }}
+
+      - name: Verify macOS signature / notarization
+        run: node scripts/verify-mac-artifact.cjs
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
