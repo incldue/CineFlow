@@ -55,6 +55,13 @@ const PLAYBACK_TRANSPORT_MODES = {
 
 const RESOURCE_SOURCES = [
   {
+    key: 'libvio',
+    name: 'LibVIO',
+    api: 'https://www.libvio.pw/',
+    provider: 'libvio',
+    modes: ['stable', 'movie', 'full']
+  },
+  {
     key: 'dyttzy',
     name: '电影天堂',
     api: 'http://caiji.dyttzyapi.com/api.php/provide/vod',
@@ -873,6 +880,7 @@ function normalizeResourceSourceEntry(entry, index = 0, origin = 'custom') {
     enabled: entry.enabled !== false && entry.disabled !== true,
     origin,
     source: origin,
+    provider: origin === 'builtin' && entry.provider ? String(entry.provider) : '',
     note: String(entry.note || '').trim(),
     importedAt: Number(entry.importedAt || Date.now())
   };
@@ -921,6 +929,7 @@ function publicResourceSource(source = {}) {
     modes: Array.isArray(source.modes) ? source.modes : [],
     enabled: source.enabled !== false,
     origin: source.origin || 'builtin',
+    ...(source.provider ? { provider: source.provider } : {}),
     note: source.note || ''
   };
 }
@@ -1559,6 +1568,26 @@ async function resolveMediaUrl(target) {
     };
   }
 
+  const libvioSource = (() => { try { return require('./libvio-source.cjs'); } catch { return null; } })();
+  if (libvioSource && libvioSource.isLibvioUrl(original)) {
+    try {
+      return await libvioSource.resolvePlayUrl(session.defaultSession, original);
+    } catch (error) {
+      return {
+        originalUrl: original,
+        url: original,
+        resolved: false,
+        kind: 'page',
+        format: '网页解析',
+        contentType: '',
+        requiresProxy: true,
+        provider: 'libvio',
+        error: (error && error.code) || 'LIVIO_ERROR',
+        message: (error && error.message) || 'LibVIO 解析失败'
+      };
+    }
+  }
+
   const cached = getCachedMediaResolve(original);
   if (cached) return cached;
 
@@ -1783,10 +1812,13 @@ async function proxyMediaRequest(req, res) {
   const timeout = setTimeout(() => controller.abort(), MEDIA_PROXY_TIMEOUT_MS);
 
   try {
+    const registeredHeaders = (() => {
+      try { return require('./source-compat.cjs')._internals.getMediaHostHeaders(targetUrl.toString()) || {}; } catch { return {}; }
+    })();
     const upstreamHeaders = {
       accept: req.headers.accept || '*/*',
-      'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 CineFlow/3.4.8',
-      referer: `${targetUrl.origin}/`
+      'user-agent': registeredHeaders.ua || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 CineFlow/3.4.8',
+      referer: registeredHeaders.referer || `${targetUrl.origin}/`
     };
     if (req.headers.range) upstreamHeaders.range = req.headers.range;
 
@@ -2263,6 +2295,46 @@ function createWindow() {
   mainWindow.on('resize', () => applyWindowShape(windowMode));
   mainWindow.on('maximize', () => applyWindowShape(windowMode));
   mainWindow.on('unmaximize', () => applyWindowShape(windowMode));
+
+  // 渲染进程崩溃 / 主框架加载失败 → 指数退避自动重载（60 秒窗口内最多 3 次）
+  let rendererReloadCount = 0;
+  let rendererReloadWindowStart = 0;
+  const reloadRendererPage = () => {
+    const devUrl2 = process.env.VITE_DEV_SERVER_URL;
+    if (devUrl2) mainWindow.loadURL(devUrl2);
+    else mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
+  };
+  const scheduleRendererReload = (reason) => {
+    const now = Date.now();
+    if (now - rendererReloadWindowStart > 60000) {
+      rendererReloadWindowStart = now;
+      rendererReloadCount = 0;
+    }
+    if (rendererReloadCount >= 3) {
+      console.error('[CineFlow] 渲染进程60秒内连续崩溃 ' + rendererReloadCount + ' 次，停止自动重载（原因: ' + reason + '）');
+      return;
+    }
+    rendererReloadCount += 1;
+    const delay = Math.min(8000, 600 * Math.pow(2, rendererReloadCount - 1));
+    setTimeout(() => {
+      try {
+        if (!mainWindow || mainWindow.isDestroyed()) return;
+        console.warn('[CineFlow] 渲染进程自动恢复：重载页面（原因: ' + reason + '，第 ' + rendererReloadCount + ' 次）');
+        reloadRendererPage();
+      } catch (error) {
+        console.error('[CineFlow] 渲染进程恢复失败:', error && error.message);
+      }
+    }, delay).unref?.();
+  };
+  mainWindow.webContents.on('render-process-gone', (_event, details) => {
+    console.error('[CineFlow] 渲染进程退出:', details && details.reason, 'exitCode:', details && details.exitCode);
+    scheduleRendererReload((details && details.reason) || 'render-process-gone');
+  });
+  mainWindow.webContents.on('did-fail-load', (_event, errorCode, errorDescription, _url, isMainFrame) => {
+    if (!isMainFrame || errorCode === -3) return;
+    console.error('[CineFlow] 页面加载失败:', errorCode, errorDescription || '');
+    scheduleRendererReload('did-fail-load ' + errorCode);
+  });
 
   const devUrl = process.env.VITE_DEV_SERVER_URL;
   if (devUrl) {

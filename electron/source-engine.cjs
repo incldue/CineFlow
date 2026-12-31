@@ -1,5 +1,8 @@
 'use strict';
 
+const http = require('node:http');
+const https = require('node:https');
+const nodeDns = require('node:dns');
 const { filterResources } = require('./resource-type-filter.cjs');
 const cacheLayer = require('./cache-layer.cjs');
 const telemetry = require('./telemetry.cjs');
@@ -28,6 +31,147 @@ const PLAYABLE_MEDIA_EXTENSION_RE = /\.(?:m3u8|mpd|mp4|m4v|webm|ogv|ogg|flv|ts|m
 const NATIVE_MEDIA_EXTENSION_RE = /\.(?:mp4|m4v|webm|ogv|ogg|mov|mkv|avi|mpeg|mpg|3gp|f4v)(?:$|[?#])/i;
 const MEDIA_PAGE_HINT_RE = /\/(?:share|play|player|embed|vodplay|video)\//i;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 CineFlow/3.4.8';
+
+// ===== CMS 源本机直连通道（参考 LibreTV：CMS API 可本机直连，无需代理）=====
+// Node 原生 http/https + 系统 DNS（带缓存）+ 按 host 复用 keepAlive 连接池。
+// 只服务 source-engine 内的 CMS 源；LibVIO / movy 等其它播放源不经此路径。
+// DNS/连接/超时失败时由调用方回退到原有 session fetch 路径。
+
+const HOST_IP_TTL_MS = 5 * 60 * 1000;
+// 直连失败的源主机短名单：DNS 污染/不可达的主机在 TTL 内跳过直连，避免每个请求都白等
+const DIRECT_FAIL_TTL_MS = 60 * 1000;
+const DIRECT_FAIL_BUDGET_MS = 3000;
+const directFailHosts = new Map();
+
+function directHostBlocked(hostname) {
+  const at = directFailHosts.get(hostname);
+  return Boolean(at && Date.now() - at < DIRECT_FAIL_TTL_MS);
+}
+
+function markDirectFail(hostname) {
+  directFailHosts.set(hostname, Date.now());
+  if (directFailHosts.size > 200) {
+    const now = Date.now();
+    for (const [key, at] of directFailHosts) {
+      if (now - at > DIRECT_FAIL_TTL_MS) directFailHosts.delete(key);
+    }
+  }
+}
+const DIRECT_RESPONSE_MAX_BYTES = 12 * 1024 * 1024;
+const DIRECT_MAX_REDIRECTS = 2;
+const hostIpCache = new Map();
+const directAgents = new Map();
+
+function directAgent(protocol) {
+  const key = protocol === 'https:' ? 'https' : 'http';
+  let agent = directAgents.get(key);
+  if (!agent) {
+    const options = { keepAlive: true, keepAliveMsecs: 30000, maxSockets: 8 };
+    agent = key === 'https' ? new https.Agent(options) : new http.Agent(options);
+    directAgents.set(key, agent);
+  }
+  return agent;
+}
+
+async function resolveHostIp(hostname) {
+  const now = Date.now();
+  const hit = hostIpCache.get(hostname);
+  if (hit && now - hit.at < HOST_IP_TTL_MS) return hit;
+  const started = Date.now();
+  const all = await nodeDns.promises.lookup(hostname, { all: true });
+  const picked = all.find((a) => a.family === 4) || all[0];
+  if (!picked || !picked.address) throw new Error('DNS 无结果');
+  const entry = { ip: picked.address, family: picked.family || 4, at: now, ms: Date.now() - started };
+  hostIpCache.set(hostname, entry);
+  if (hostIpCache.size > 200) {
+    for (const [key, value] of hostIpCache) {
+      if (now - value.at > HOST_IP_TTL_MS) hostIpCache.delete(key);
+    }
+  }
+  return entry;
+}
+
+function decodeResponseBuffer(buffer, contentType) {
+  const type = String(contentType || '').toLowerCase();
+  if (/gb2312|gbk/.test(type)) {
+    try { return new TextDecoder('gbk').decode(buffer); } catch {  }
+  }
+  const utf8 = buffer.toString('utf8');
+  if (utf8.indexOf('\uFFFD') !== -1) {
+    try {
+      const gbk = new TextDecoder('gbk').decode(buffer);
+      if (gbk.indexOf('\uFFFD') === -1) return gbk;
+    } catch {  }
+  }
+  return utf8;
+}
+
+function directFetchOnce(urlString, headers, timeoutMs, redirectsLeft) {
+  return new Promise((resolve, reject) => {
+    let url;
+    try { url = new URL(urlString); } catch (error) { reject(error); return; }
+    if (!['http:', 'https:'].includes(url.protocol)) { reject(new Error('不支持的协议')); return; }
+
+    let settled = false;
+    const finish = (fn, value) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      fn(value);
+    };
+    const timer = setTimeout(() => finish(reject, new Error('direct-timeout')), Math.max(500, timeoutMs));
+
+    resolveHostIp(url.hostname).then((entry) => {
+      const lib = url.protocol === 'https:' ? https : http;
+      const requestHeaders = { accept: 'application/json, text/plain, */*', ...headers, host: url.host };
+      const req = lib.request(urlString, {
+        method: 'GET',
+        headers: requestHeaders,
+        agent: directAgent(url.protocol),
+        lookup: (hostname, options, callback) => callback(null, entry.ip, entry.family || 4)
+      }, (response) => {
+        const status = Number(response.statusCode || 0);
+        if ([301, 302, 307, 308].includes(status) && redirectsLeft > 0 && response.headers.location) {
+          response.resume();
+          const next = new URL(response.headers.location, url).toString();
+          directFetchOnce(next, headers, timeoutMs, redirectsLeft - 1).then(resolve, reject);
+          return;
+        }
+        const chunks = [];
+        let size = 0;
+        response.on('data', (chunk) => {
+          size += chunk.length;
+          if (size > DIRECT_RESPONSE_MAX_BYTES) {
+            req.destroy(new Error('响应过大'));
+            return;
+          }
+          chunks.push(chunk);
+        });
+        response.on('end', () => {
+          const buffer = Buffer.concat(chunks);
+          finish(resolve, {
+            status,
+            ok: status >= 200 && status < 300,
+            text: decodeResponseBuffer(buffer, response.headers['content-type']),
+            bytes: size,
+            ip: entry.ip,
+            dnsMs: entry.ms
+          });
+        });
+        response.on('error', (error) => finish(reject, error));
+      });
+      req.on('timeout', () => req.destroy(new Error('direct-timeout')));
+      req.on('error', (error) => finish(reject, error));
+      req.end();
+    }).catch((error) => finish(reject, error));
+  });
+}
+
+async function directFetchText(urlString, { headers = {}, timeoutMs = PER_REQUEST_TIMEOUT_MS } = {}) {
+  const result = await directFetchOnce(urlString, headers, timeoutMs, DIRECT_MAX_REDIRECTS);
+  if (!result.ok) throw new Error('HTTP ' + result.status);
+  return result;
+}
 
 const state = {
   installed: false,
@@ -103,8 +247,16 @@ function mediaFormatLabel(kind = 'native') {
   }
 }
 
+function isLibvioPlayPage(value = '') {
+  try {
+    const parsed = new URL(String(value));
+    return /(^|\.)libvio\.(?:pw|mov|com|tv|cc|net)$/i.test(parsed.hostname) && /\/w\/\d+-\d+-\d+\.html/i.test(parsed.pathname);
+  } catch { return false; }
+}
+
 function playbackMetaForUrl(value = '', lineName = '') {
   const url = String(value || '');
+  if (isLibvioPlayPage(url)) return { kind: 'page', format: '网页解析', needsResolve: true };
   const kind = inferMediaKind(url);
   const name = String(lineName || '').toLowerCase();
   const needsResolve = kind === 'page' || (!PLAYABLE_MEDIA_EXTENSION_RE.test(url) && MEDIA_PAGE_HINT_RE.test(url));
@@ -220,7 +372,7 @@ function parsePlayGroups(item = {}) {
       };
     })
     .filter(Boolean)
-    .slice(0, 4);
+    .slice(0, 12);
 }
 
 function compactResourceItem(source, item, payload) {
@@ -271,25 +423,49 @@ async function engineFetchJson(source, params = {}, timeoutMs = PER_REQUEST_TIME
   const cached = getCachedResponse(cacheKey);
   if (cached) return cached;
 
-  const session = state.getSession();
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), Math.max(500, timeoutMs));
-  try {
-    const response = await session.defaultSession.fetch(url.toString(), {
-      signal: controller.signal,
-      headers: { accept: 'application/json, text/plain, */*', 'user-agent': UA }
-    });
-    const text = await response.text();
-    if (!response.ok) throw new Error(`资源源请求失败：${response.status}`);
-    const trimmed = text.replace(/^\uFEFF/, '').trim();
-    if (!trimmed || trimmed[0] === '<') throw new Error('资源源返回格式不可用。');
-    const payload = JSON.parse(trimmed);
-    if (!payload || !Array.isArray(payload.list)) throw new Error('资源源返回格式不可用。');
-    setCachedResponse(cacheKey, payload);
-    return payload;
-  } finally {
-    clearTimeout(timeout);
+  const requestUrl = url.toString();
+  const budget = Math.max(500, timeoutMs);
+  let text = '';
+
+  // 快路径：本机直连（Node 原生栈）；污染/不可达主机按黑名单跳过，失败回退 session fetch（有代理时自动走代理）
+  const directBudget = Math.min(DIRECT_FAIL_BUDGET_MS, budget);
+  const directAllowed = !directHostBlocked(url.hostname);
+  if (directAllowed) {
+    try {
+      const started = Date.now();
+      const result = await directFetchText(requestUrl, { headers: { 'user-agent': UA }, timeoutMs: directBudget });
+      telemetry.count('direct.ok');
+      telemetry.record?.('direct.fetch', { ms: Date.now() - started, bytes: result.bytes, dnsMs: result.dnsMs });
+      text = result.text;
+    } catch (error) {
+      markDirectFail(url.hostname);
+      telemetry.count('direct.fallback');
+    }
+  } else {
+    telemetry.count('direct.skip');
   }
+  if (!text) {
+    const session = state.getSession();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), budget);
+    try {
+      const response = await session.defaultSession.fetch(requestUrl, {
+        signal: controller.signal,
+        headers: { accept: 'application/json, text/plain, */*', 'user-agent': UA }
+      });
+      text = await response.text();
+      if (!response.ok) throw new Error(`资源源请求失败：${response.status}`);
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  const trimmed = text.replace(/^\uFEFF/, '').trim();
+  if (!trimmed || trimmed[0] === '<') throw new Error('资源源返回格式不可用。');
+  const payload = JSON.parse(trimmed);
+  if (!payload || !Array.isArray(payload.list)) throw new Error('资源源返回格式不可用。');
+  setCachedResponse(cacheKey, payload);
+  return payload;
 }
 
 async function hydrateDetail(source, item, deadline) {
@@ -330,6 +506,25 @@ async function processTitle(source, payload, titles, releaseYear, deadline, data
 }
 
 async function searchSource(source, payload, deadline) {
+  if (String(source && source.provider || '') === 'libvio') {
+    try {
+      const libvio = require('./libvio-source.cjs');
+      const session = state.getSession?.();
+      let item = await libvio.search(session, payload);
+      if (item && item.pending) {
+        await Promise.race([
+          libvio.ensureVerified(session).catch(() => false),
+          new Promise((resolve) => setTimeout(resolve, 12000))
+        ]);
+        item = await libvio.search(session, payload);
+      }
+      if (!item || item.pending) return null;
+      return compactResourceItem(source, item, payload);
+    } catch (error) {
+      engineLog('LibVIO 查询失败:', error && error.message);
+      return null;
+    }
+  }
   if (state.remoteSearch) {
     try {
       const bridged = await state.remoteSearch(source, payload, deadline);
@@ -674,6 +869,23 @@ async function testSourceHandler(event, payload = {}) {
   );
   if (!source) return { ok: false, error: '未找到该播放源' };
 
+  if (String(source.provider || '') === 'libvio') {
+    try {
+      const libvio = require('./libvio-source.cjs');
+      const session = state.getSession();
+      if (!(await libvio.readVerifiedCookie(session))) libvio.warmup(session).catch(() => {});
+      const probe = await libvio.health(session);
+      if (!probe.verified) {
+        return { ok: false, verifying: true, pending: true, status: 'verifying', error: '验证中', message: 'LibVIO 正在完成浏览器验证' };
+      }
+      return probe.ok
+        ? { ok: true, elapsedMs: probe.elapsedMs, status: probe.status || 200, kind: 'html', verified: true }
+        : { ok: false, elapsedMs: probe.elapsedMs, status: probe.status, error: probe.error || '无法访问 LibVIO' };
+    } catch (error) {
+      return { ok: false, error: (error && error.message) || 'LibVIO 健康检查失败' };
+    }
+  }
+
   if (state.remoteTest) {
     try {
       const remoteResult = await state.remoteTest(source);
@@ -693,6 +905,24 @@ async function testSourceHandler(event, payload = {}) {
   const session = state.getSession();
   const startedAt = Date.now();
   const fetchOnce = async (budgetMs) => {
+  // 快路径：本机直连（Node 原生栈）；污染/不可达主机按黑名单跳过
+  const directBudget = Math.min(DIRECT_FAIL_BUDGET_MS, budgetMs);
+  if (!directHostBlocked(url.hostname)) {
+    try {
+      const result = await directFetchText(url.toString(), { headers: { 'user-agent': UA, 'cache-control': 'no-store' }, timeoutMs: directBudget });
+      telemetry.count('direct.ok');
+      const head = result.text.trimStart().slice(0, 1);
+      const kind = head === '<' ? 'xml' : (head === '{' || head === '[' ? 'json' : 'text');
+      const ok = { ok: true, elapsedMs: Date.now() - startedAt, status: result.status, kind, bytes: result.text.length };
+      engineTestCache.set(cacheId, ok);
+      return ok;
+    } catch (directError) {
+      markDirectFail(url.hostname);
+      telemetry.count('direct.fallback');
+    }
+  } else {
+    telemetry.count('direct.skip');
+  }
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), budgetMs);
   try {
@@ -750,12 +980,24 @@ function scheduleSourceWarmup() {
       const settings = await loadSettings();
       const sources = selectSources(settings).slice(0, 6);
       const session = state.getSession();
+      for (const source of sources) {
+        if (String(source.provider || '') === 'libvio') {
+          require('./libvio-source.cjs').warmup(session).catch(() => {});
+        }
+      }
       const origins = [...new Set(sources.map((source) => {
         try { const url = new URL(source.api); return `${url.protocol}//${url.host}`; } catch { return ''; }
       }).filter(Boolean))];
       if (!origins.length) return;
       engineLog(`闲时预热 ${origins.length} 个源主机连接`);
       await Promise.allSettled(origins.map(async (origin) => {
+        // 预热 CMS 直连通道：解析 IP + 建立 keepAlive 连接，失败不视为异常
+        try {
+          await directFetchText(`${origin}/favicon.ico`, {
+            headers: { range: 'bytes=0-0', 'user-agent': UA, 'cache-control': 'no-store' },
+            timeoutMs: 8000
+          });
+        } catch {  }
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 8000);
         try {

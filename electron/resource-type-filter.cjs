@@ -39,12 +39,13 @@ function verdictTitle(resource, payload) {
   for (const want of wants) {
     if (got === want) return { ok: true, reason: '标题一致' };
   }
+  // 包含命中：目标词完整出现在资源标题里（如搜「龙餐馆」出《欢迎来到龙餐馆》）。
+  // 类型 / 年份 / 非正片等过滤仍在 filterResources 中兜底。
   for (const want of wants) {
-    if (got.startsWith(want)) {
-      const rest = got.slice(want.length);
-      if (YEAR_ONLY.test(rest)) return { ok: true, reason: '同名带年份' };
-      return { ok: false, reason: `标题多出「${rest}」` };
-    }
+    if (want.length >= 2 && got.includes(want)) return { ok: true, reason: '标题包含目标' };
+  }
+  // 资源标题比目标短（如搜《欢迎来到龙餐馆》只有《龙餐馆》）→ 大概率是另一部影片，拒
+  for (const want of wants) {
     if (want.startsWith(got) && got.length >= 2) {
       return { ok: false, reason: `标题少了「${want.slice(got.length)}」` };
     }

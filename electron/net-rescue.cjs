@@ -1025,7 +1025,6 @@ function createNetRescue(options = {}) {
   }
 
   const CONNECT_GUARD_MS = Number(process.env.CINEFLOW_CONNECT_GUARD_MS || 4500);
-
   function wrapOnce(ses) {
     wrapSetProxy(ses);
     const original = ses.fetch.bind(ses);
@@ -1055,6 +1054,7 @@ function createNetRescue(options = {}) {
       debugLog('hit', urlObj.protocol, host, isMedia ? 'media' : '');
 
       const needPlan = Boolean(cachedIp(host)) || RESCUE_HOSTS.has(host);
+
       if (needPlan) {
         const wantsJson = RESCUE_HOSTS.has(host) && urlObj.pathname.startsWith('/3/');
         const requestInit = wantsJson ? Object.assign({}, init, { __cfExpectJson: true }) : init;

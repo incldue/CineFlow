@@ -603,6 +603,16 @@ function registerMediaHost(url, referer) {
   }
 }
 
+function getMediaHostHeaders(url) {
+  try {
+    const host = new URL(String(url)).hostname.toLowerCase();
+    const headers = state.hostHeaders.get(host);
+    return headers && typeof headers === 'object' ? { ...headers } : null;
+  } catch {
+    return null;
+  }
+}
+
 function installCertificateTolerance(app) {
   app.on('certificate-error', (event, _webContents, url, _error, _certificate, callback) => {
     const host = hostOf(url);
@@ -986,6 +996,7 @@ module.exports = {
     withExtraBuiltinSources,
     fetchDoubanRecentHot,
     registerMediaHost,
+    getMediaHostHeaders,
     compatFetch,
     state
   }
