@@ -117,7 +117,7 @@
     "electron": "^33.4.11",
     "electron-builder": "^25.1.8",
     "typescript": "5.9.3",
-    "vite": "^6.0.7"
+    "vite": "^6.4.6"
   },
   "homepage": "https://github.com/debu8ger/CineFlow#readme",
   "repository": {
