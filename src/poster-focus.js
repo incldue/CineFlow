@@ -148,6 +148,11 @@ function onPointerOut(event) {
 
     const related = event.relatedTarget;
     if (related instanceof Node && card.contains(related)) return;
+    // 仅在无 relatedTarget（跨窗口边界）时才 elementFromPoint，避免高频强制 layout
+    if (related instanceof Node) {
+      reset();
+      return;
+    }
 
     const x = event.clientX;
     const y = event.clientY;

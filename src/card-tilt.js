@@ -135,6 +135,11 @@ function onPointerOut(event) {
     if (!card) return;
     const related = event.relatedTarget;
     if (related instanceof Node && card.contains(related)) return;
+    // 仅在无法用 relatedTarget 判定时才做 elementFromPoint（强制 layout，高频划过时开销大）
+    if (related instanceof Node) {
+      reset();
+      return;
+    }
 
     const x = event.clientX;
     const y = event.clientY;

@@ -36,6 +36,8 @@ import { initMovySubtitle } from './movy-subtitle-layer.js';
 import { initPlayerSkip } from './player-skip.js';
 import { initCfsubPanel } from './cfsub-panel.js';
 import { initPlayerMore } from './cfplayer-more.js';
+import { initPlayerEnhance } from './player-enhance.js';
+import { initPlayerFullscreenBar } from './player-fullscreen-bar.js';
 import { initDetailPerf } from './cfdetail-perf.js';
 import { initPlayFast } from './cf-play-fast.js';
 import { initHeroBillboard } from './hero-billboard.js';
@@ -106,6 +108,8 @@ function mountPages(deps) {
   initPlayerSkip();
   initCfsubPanel();
 initPlayerMore();
+  initPlayerEnhance();
+initPlayerFullscreenBar();
 initDetailPerf();
 initPlayFast();
 

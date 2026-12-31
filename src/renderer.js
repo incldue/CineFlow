@@ -3,11 +3,38 @@ import { createAdFilteringLoader } from './ad-filter.js';
 import { applyIntentExtras } from './intent-extras.js';
 import { initIncrementalCast } from './incremental-cast.js';
 import { initIncrementalPages } from './incremental-pages.js';
+import { episodeNumberFromLabel, compactEpisodeLabel } from './episode-label.mjs';
 
 const api = window.cineflow;
+
+// 全局异常兜底：只计数不拦截，单个未捕获异常不打断启动链路
+try {
+  if (!window.__cfStabilityHooked) {
+    window.__cfStabilityHooked = true;
+    window.__cfStability = { errors: 0, rejections: 0, last: '' };
+    window.addEventListener('error', (event) => {
+      try {
+        window.__cfStability.errors += 1;
+        window.__cfStability.last = String((event && event.message) || 'error');
+      } catch {
+
+      }
+    });
+    window.addEventListener('unhandledrejection', (event) => {
+      try {
+        window.__cfStability.rejections += 1;
+        window.__cfStability.last = String((event && event.reason && event.reason.message) || 'rejection');
+      } catch {
+
+      }
+    });
+  }
+} catch {
+
+}
 const IMAGE_BASE = 'https://image.tmdb.org/t/p';
 const POSTER_SIZE = 'w500';
-const CARD_POSTER_SIZE = 'w342';
+const CARD_POSTER_SIZE = 'w300';
 const COMPACT_POSTER_SIZE = 'w185';
 const BACKDROP_SIZE = 'w780';
 const PROFILE_SIZE = 'w185';
@@ -958,8 +985,12 @@ function schedulePremiumReveal(elements, options = {}) {
 function appendMoviesToRail(rail, movies, options = {}) {
   const fragment = document.createDocumentFragment();
   const cards = [];
+  let index = 0;
   for (const movie of movies) {
-    const card = createMovieCard(movie, options);
+    // 首屏前 4 张立即加载并标记高优先级，缩短首屏海报出图时间；其余保持 lazy
+    const eager = index < 4;
+    const card = createMovieCard(movie, { ...options, eager });
+    index += 1;
     cards.push(card);
     fragment.appendChild(card);
   }
@@ -967,7 +998,7 @@ function appendMoviesToRail(rail, movies, options = {}) {
   schedulePremiumReveal(cards, { limit: options.revealLimit });
 }
 
-function createMovieCard(movie, { compact = false } = {}) {
+function createMovieCard(movie, { compact = false, eager = false } = {}) {
   const card = document.createElement('article');
   card.className = compact ? 'movie-card compact' : 'movie-card';
   card.tabIndex = 0;
@@ -978,9 +1009,10 @@ function createMovieCard(movie, { compact = false } = {}) {
 
   const poster = imageUrl(movie.posterPath, compact ? COMPACT_POSTER_SIZE : CARD_POSTER_SIZE);
   const genreLabel = movieGenres(movie).join(' · ');
+  const imgAttrs = eager ? 'loading="eager" fetchpriority="high" decoding="async"' : 'loading="lazy" decoding="async"';
   card.innerHTML = `
     <div class="poster-frame">
-      ${poster ? `<img src="${poster}" alt="${escapeHtml(movie.title)} 海报" loading="lazy" decoding="async" />` : '<div class="poster-fallback">No Poster</div>'}
+      ${poster ? `<img src="${poster}" alt="${escapeHtml(movie.title)} 海报" ${imgAttrs} />` : '<div class="poster-fallback">No Poster</div>'}
       <div class="score-pill">★ ${scoreOf(movie)} · ${mediaLabelOf(movie)}</div>
     </div>
     <h3>${escapeHtml(movie.title)}</h3>
@@ -1760,7 +1792,7 @@ function setupSearch() {
       applyWindowMode({ mode: 'island-expanded' });
     }
 
-    state.searchTimer = setTimeout(() => search(query), 320);
+    state.searchTimer = setTimeout(() => search(query), 200);
   });
 
   dom.globalSearch.addEventListener('keydown', (event) => {
@@ -2390,27 +2422,7 @@ function resourceSearchPayload(details = {}) {
   };
 }
 
-function episodeNumberFromLabel(label = '', fallback = 1) {
-  const text = String(label || '');
-  const numeric = text.match(/(?:第\s*)?(\d{1,4})\s*(?:集|话|話|期)?/);
-  if (numeric) return Number(numeric[1]);
-  const cn = text.match(/第([一二三四五六七八九十百千万两]+)[集话話期]/);
-  if (!cn) return fallback;
-  const digits = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
-  const value = cn[1];
-  if (value === '十') return 10;
-  if (value.includes('十')) {
-    const [tenPart, onePart] = value.split('十');
-    return (tenPart ? digits[tenPart] || 1 : 1) * 10 + (onePart ? digits[onePart] || 0 : 0);
-  }
-  return digits[value] || fallback;
-}
-
-function compactEpisodeLabel(label = '', index = 0) {
-  const episodeNo = episodeNumberFromLabel(label, index + 1);
-  if (/第.+[集话話期]/.test(String(label || ''))) return String(label || '').trim();
-  return `第 ${episodeNo} 集`;
-}
+// 集数/清晰度标签解析在 ./episode-label.mjs 中，避免“1080P”被当成集数
 
 function registerResourceLinePlaylist(resource, line, lineIndex, sourceName, resourceTitle) {
   const episodes = Array.isArray(line?.episodes) ? line.episodes : [];
@@ -2434,6 +2446,7 @@ function registerResourceLinePlaylist(resource, line, lineIndex, sourceName, res
     };
   });
   state.resourcePlaylists.set(playlistId, playlist);
+  if (playlist.length) preconnectMediaHost(playlist[0].url);
   return { playlistId, playlist };
 }
 
@@ -2760,6 +2773,37 @@ async function loadFlvEngine() {
       });
   }
   return flvLoadPromise;
+}
+
+const preconnectedMediaOrigins = new Map();
+
+// 播放首帧提速：尽早让网络服务与片源主机完成 DNS/TCP/TLS 握手，
+// hls.js / video 的首个清单请求就能直接复用热连接。
+function preconnectMediaHost(value) {
+  const text = String(value || '');
+  if (!/^https?:\/\//i.test(text) || typeof document === 'undefined') return false;
+  let parsed;
+  try { parsed = new URL(text); } catch { return false; }
+  const host = parsed.host;
+  if (!host) return false;
+  if (preconnectedMediaOrigins.has(host)) return false;
+  const head = document.head || document.documentElement;
+  if (!head) return false;
+  preconnectedMediaOrigins.set(host, parsed.origin);
+  if (head.querySelector('link[data-cf-mpc="' + host + '"]')) return true;
+  for (const rel of ['preconnect', 'dns-prefetch']) {
+    try {
+      const link = document.createElement('link');
+      link.rel = rel;
+      link.href = parsed.origin;
+      if (rel === 'preconnect') link.crossOrigin = 'anonymous';
+      link.setAttribute('data-cf-mpc', host);
+      head.appendChild(link);
+    } catch {
+
+    }
+  }
+  return true;
 }
 
 function prewarmPlayerEngines(kinds = []) {
@@ -3177,10 +3221,10 @@ async function startPlayerTransport(loadId, mediaKind, playbackUrl) {
           lowLatencyMode: false,
           capLevelToPlayerSize: false,
           ignoreDevicePixelRatio: false,
-          backBufferLength: 18,
-          maxBufferLength: 24,
-          maxMaxBufferLength: 64,
-          maxBufferSize: 96 * 1000 * 1000,
+          backBufferLength: 12,
+          maxBufferLength: 18,
+          maxMaxBufferLength: 45,
+          maxBufferSize: 64 * 1000 * 1000,
           startFragPrefetch: true,
           abrEwmaFastVoD: 3,
           abrEwmaSlowVoD: 9,
@@ -3224,10 +3268,10 @@ async function startPlayerTransport(loadId, mediaKind, playbackUrl) {
           playerDash.updateSettings?.({
             streaming: {
               lowLatencyEnabled: false,
-              stableBufferTime: 8,
-              stableBufferTimeFastSwitch: 5,
-              bufferTimeAtTopQuality: 16,
-              bufferTimeAtTopQualityLongForm: 24,
+              stableBufferTime: 6,
+              stableBufferTimeFastSwitch: 4,
+              bufferTimeAtTopQuality: 12,
+              bufferTimeAtTopQualityLongForm: 18,
               jumpGaps: true,
               fastSwitchEnabled: true,
               limitBitrateByPortal: false,
@@ -3371,6 +3415,7 @@ async function openResourcePlayer(payload = {}) {
     toast('播放地址不可用');
     return;
   }
+  preconnectMediaHost(rawUrl);
 
   const loadId = state.player.loadId + 1;
   const hintedKind = playlistEpisode?.kind || payload.kind || mediaKindOf(rawUrl);
@@ -3440,6 +3485,13 @@ async function openResourcePlayer(payload = {}) {
     try {
       resolved = await resolvePromise;
       if (loadId !== state.player.loadId || !state.player.open) return;
+      if (resolved && resolved.error) {
+        setPlayerError(resolved.message || '该线路需要登录或当前不可用，请切换其它线路');
+        return;
+      }
+      if (resolved && resolved.requiresProxy === true) {
+        state.player.transport = 'proxy';
+      }
       mediaUrl = playableUrlFromResolveResult(resolved, rawUrl);
       mediaKind = resolved?.kind || mediaKindOf(mediaUrl);
       if (dom.playerMeta) {
@@ -4226,6 +4278,7 @@ function bindEvents() {
   setupIslandInteraction();
   setupIslandRestoreInteraction();
   setupPlayerEvents();
+  scheduleSoon(() => prewarmPlayerEngines(['hls']));
   window.addEventListener('beforeunload', () => savePrefs({ immediate: true }));
   window.addEventListener('resize', syncDetailWaveMetrics, { passive: true });
   api.onWindowMode?.((payload) => applyWindowMode(payload));

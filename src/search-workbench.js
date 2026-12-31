@@ -28,6 +28,7 @@ const els = {
   emptyText: null,
   emptyAction: null,
   history: null,
+  tmdb: null,
 };
 
 const hub = {
@@ -38,6 +39,8 @@ const hub = {
   knownSources: [],
   posterSeq: 0,
   posterResolved: new Map(),
+  tmdbMovies: [],
+  tmdbQuery: '',
   posterPending: new Set(),
   posterWaiters: new Map(),
   posterQueue: [],
@@ -109,6 +112,7 @@ function buildPanel() {
     '  </div>',
     '  <span id="cf25HubCount" class="cf25-count"></span>',
     '</div>',
+    '<div id="cf25HubTmdb" class="cf25-tmdb is-hidden"></div>',
     '<div id="cf25HubSources" class="cf25-sources" aria-live="polite"></div>',
     '<div id="cf25HubGroups" class="cf25-groups"></div>',
     '<div id="cf25HubSkeleton" class="cf25-skeleton is-hidden"></div>',
@@ -133,6 +137,7 @@ function buildPanel() {
   els.emptyText = panel.querySelector('#cf25HubEmptyText');
   els.emptyAction = panel.querySelector('#cf25HubEmptyAction');
   els.history = panel.querySelector('#cf25HubHistory');
+  els.tmdb = panel.querySelector('#cf25HubTmdb');
 
   els.panel.addEventListener('click', onClick);
   return panel;
@@ -936,7 +941,17 @@ function onClick(event) {
     return;
   }
 
-  if (!String(queryNow()).trim() && !overlayDetailOpen()) dismissSearchPage();
+  const tmdbItem = target.closest('[data-cf25-tmdb]');
+  if (tmdbItem) {
+    const index = Number(tmdbItem.getAttribute('data-cf25-tmdb'));
+    const movie = (hub.tmdbMovies || [])[(Number.isFinite(index) ? index : -1)];
+    if (movie) openTmdbDetail(movie);
+    return;
+  }
+
+  // 点空白处退出磨砂搜索页（按钮 / 卡片 / 海报等交互内容除外）
+  const interactive = target.closest('button, a, .cf25-group, .cf25-poster, .cf25-related, .cf25-tmdb-item, .cf25-history-item, .cf25-head-text');
+  if (!interactive && !overlayDetailOpen()) dismissSearchPage();
 }
 
 async function fetchPlayable(payload, preferredSourceKey) {
@@ -1067,6 +1082,59 @@ function scheduleSearch(query) {
   }, DEBOUNCE_MS);
 }
 
+// ===== 磨砂搜索页内的 TMDB 联想影片行 =====
+let tmdbSuggestTimer = 0;
+let tmdbSuggestSeq = 0;
+
+function renderTmdbSuggest(list, query) {
+  if (!els.tmdb) return;
+  hub.tmdbMovies = Array.isArray(list) ? list : [];
+  hub.tmdbQuery = query || '';
+  if (!hub.tmdbMovies.length) {
+    els.tmdb.classList.add('is-hidden');
+    els.tmdb.innerHTML = '';
+    return;
+  }
+  els.tmdb.classList.remove('is-hidden');
+  const rows = hub.tmdbMovies.map((movie, index) => {
+    const poster = /^https?:\/\//i.test(String(movie.posterPath || '')) ? String(movie.posterPath) : (movie.posterPath ? 'https://image.tmdb.org/t/p/w185' + String(movie.posterPath) : '');
+    const year = String(movie.releaseDate || movie.year || '').slice(0, 4);
+    const kind = String(movie.mediaType || '').toLowerCase() === 'tv' ? '节目' : '电影';
+    return '<button type="button" class="cf25-tmdb-item" data-cf25-tmdb="' + index + '" title="' + esc(movie.title || '') + '">'
+      + (poster ? '<img src="' + esc(poster) + '" alt="" loading="lazy" decoding="async" />' : '<span class="cf25-tmdb-ph"></span>')
+      + '<b>' + esc(movie.title || '') + '</b>'
+      + '<em>' + esc([year, kind].filter(Boolean).join(' · ')) + '</em>'
+      + '</button>';
+  }).join('');
+  els.tmdb.innerHTML = '<div class="cf25-tmdb-head">联想影片 · 点击直达详情</div><div class="cf25-tmdb-row">' + rows + '</div>';
+}
+
+function scheduleTmdbSuggest(query) {
+  window.clearTimeout(tmdbSuggestTimer);
+  const seq = ++tmdbSuggestSeq;
+  tmdbSuggestTimer = window.setTimeout(async () => {
+    tmdbSuggestTimer = 0;
+    if (seq !== tmdbSuggestSeq) return;
+    try {
+      const list = await deps.api.searchMovies(query, { enrich: false });
+      if (seq !== tmdbSuggestSeq) return;
+      const movies = (Array.isArray(list) ? list : (list && list.results) || []).filter(Boolean).slice(0, 10);
+      renderTmdbSuggest(movies, query);
+    } catch {
+      if (seq === tmdbSuggestSeq) renderTmdbSuggest([], query);
+    }
+  }, 260);
+}
+
+function openTmdbDetail(movie) {
+  if (!movie || !movie.id) return;
+  const open = window.__cineflowOpenDetails;
+  if (typeof open !== 'function') return;
+  document.body.classList.add(LIFT_CLASS);
+  try { open(movie.id, movie); } catch { document.body.classList.remove(LIFT_CLASS); }
+  watchDetailClose();
+}
+
 function bindInput() {
   window.addEventListener('input', (event) => {
     const input = inputEl();
@@ -1077,7 +1145,10 @@ function bindInput() {
       cancelRunning();
       bumpSearchId();
       hide();
+      renderTmdbSuggest([], '');
+      return;
     }
+    scheduleTmdbSuggest(query);
   }, true);
 
   window.addEventListener('focusin', (event) => {

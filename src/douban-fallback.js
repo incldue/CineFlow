@@ -1,3 +1,5 @@
+import { looksLikeDefinitionLabel } from './episode-label.mjs';
+
 const POSTER_TTL_MS = 30 * 60 * 1000;
 const POSTER_WATCHDOG_MS = 4500;
 const posterCache = new Map();
@@ -358,6 +360,7 @@ const VISIBLE_LINE_LIMIT = 3;
 const VISIBLE_EPISODE_LIMIT = 12;
 
 function episodeNumberOf(label, index) {
+  if (looksLikeDefinitionLabel(label)) return index + 1;
   const match = /(\d+)/.exec(String(label || ''));
   return Number(match?.[1]) || index + 1;
 }
@@ -365,6 +368,7 @@ function episodeNumberOf(label, index) {
 function episodeDisplayLabel(label, index) {
   const text = String(label || '').trim();
   if (/第.+[集话話期]/.test(text)) return text;
+  if (looksLikeDefinitionLabel(text)) return text;
   return `第 ${episodeNumberOf(text, index)} 集`;
 }
 

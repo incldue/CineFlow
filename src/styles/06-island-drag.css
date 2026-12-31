@@ -226,8 +226,8 @@ body.island-docked-mode.is-island-dragging #app {
   clip-path: circle(0% at 100% 50%);
   mask-image: none;
   -webkit-mask-image: none;
-  backdrop-filter: blur(26px) saturate(1.12);
-  -webkit-backdrop-filter: blur(26px) saturate(1.12);
+  backdrop-filter: blur(12px) saturate(1.12);
+  -webkit-backdrop-filter: blur(12px) saturate(1.12);
   mix-blend-mode: normal;
 }
 
@@ -531,8 +531,8 @@ body.island-docked-mode.is-island-dragging #app {
 }
 
 .detail-panel::before {
-  backdrop-filter: blur(22px) saturate(1.10);
-  -webkit-backdrop-filter: blur(22px) saturate(1.10);
+  backdrop-filter: blur(10px) saturate(1.10);
+  -webkit-backdrop-filter: blur(10px) saturate(1.10);
 }
 
 .detail-panel.is-rippling-close .detail-pull-handle {
@@ -1967,15 +1967,15 @@ body.island-docked-mode.is-island-dragging #app {
     -10px 0 34px rgba(var(--accent-rgb), 0.045),
     inset 1px 0 0 rgba(218, 226, 255, 0.075),
     inset 0 1px 0 rgba(255, 255, 255, 0.050);
-  backdrop-filter: blur(16px) saturate(1.08);
-  -webkit-backdrop-filter: blur(16px) saturate(1.08);
+  backdrop-filter: blur(9px) saturate(1.08);
+  -webkit-backdrop-filter: blur(9px) saturate(1.08);
   mix-blend-mode: normal;
 }
 
 .detail-panel.is-rippling-open::before,
 .detail-panel.is-rippling-close::before {
-  backdrop-filter: blur(11px) saturate(1.04);
-  -webkit-backdrop-filter: blur(11px) saturate(1.04);
+  backdrop-filter: blur(8px) saturate(1.04);
+  -webkit-backdrop-filter: blur(8px) saturate(1.04);
 }
 
 .detail-panel::after {

@@ -373,8 +373,8 @@ body.island-docked-mode .player-modal {
     radial-gradient(circle at 22% 16%, rgba(var(--accent-rgb), 0.18), transparent 28%),
     radial-gradient(circle at 84% 0%, rgba(168, 182, 255, 0.12), transparent 30%),
     rgba(1, 2, 8, 0.72);
-  backdrop-filter: blur(18px) saturate(1.08);
-  -webkit-backdrop-filter: blur(18px) saturate(1.08);
+  backdrop-filter: blur(9px) saturate(1.08);
+  -webkit-backdrop-filter: blur(9px) saturate(1.08);
   transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 

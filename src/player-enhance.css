@@ -1,0 +1,50 @@
+/* 画质增强：只作用于 #resourcePlayer 的滤镜类与新增的分段按钮 */
+.cf-pe-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.cf-pe-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 12px;
+  line-height: 1;
+  min-height: 32px;
+  padding: 8px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.cf-pe-btn:hover {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.cf-pe-btn[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-weight: 600;
+}
+
+#resourcePlayer.cf-pe-hd {
+  filter: contrast(1.04) saturate(1.06) url(#cf-player-enhance-hd);
+}
+
+#resourcePlayer.cf-pe-vivid {
+  filter: contrast(1.07) saturate(1.11) url(#cf-player-enhance-vivid);
+}
+
+#resourcePlayer.cf-pe-hd-fallback {
+  filter: contrast(1.05) saturate(1.07) brightness(1.01);
+}
+
+#resourcePlayer.cf-pe-vivid-fallback {
+  filter: contrast(1.09) saturate(1.13) brightness(1.02);
+}

@@ -121,7 +121,13 @@ function freezePopulatedRails() {
   const scan = () => root.querySelectorAll(RAIL_SELECTOR).forEach(arm);
   scan();
   try {
-    new MutationObserver(scan).observe(root, { childList: true, subtree: true });
+    // DOM 变化节流 60ms，避免全树 rail 扫描高频触发
+    let scanTimer = 0;
+    const scheduleScan = () => {
+      if (scanTimer) return;
+      scanTimer = window.setTimeout(() => { scanTimer = 0; scan(); }, 60);
+    };
+    new MutationObserver(scheduleScan).observe(root, { childList: true, subtree: true });
   } catch (error) {
 
   }

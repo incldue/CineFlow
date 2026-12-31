@@ -1,0 +1,140 @@
+/* 全屏播放控制条：全屏时接管底部进度条，避免原生控件叠加层忽隐忽现 */
+#resourcePlayer::-webkit-media-controls-fullscreen-button {
+  display: none !important;
+}
+
+#cf-fullscreen-bar[hidden] {
+  display: none !important;
+}
+
+#playerStage.cf-fsb-active .cfpm-hotspot {
+  display: none !important;
+}
+
+.cf-fsb {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 34px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, rgba(4, 6, 14, 0.92) 0%, rgba(4, 6, 14, 0.66) 46%, rgba(4, 6, 14, 0) 100%);
+  color: #fff;
+  opacity: 1;
+  visibility: visible;
+  transform: translateZ(0);
+  transition: opacity 180ms ease, visibility 0s linear 0s;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#playerStage.cf-fsb-active.cf-fsb-idle .cf-fsb {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 220ms ease, visibility 0s linear 220ms;
+}
+
+.cf-fsb-progress {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 18px;
+}
+
+.cf-fsb-range {
+  --cf-fsb-pct: 0%;
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.cf-fsb-range:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.cf-fsb-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, rgba(var(--accent-rgb, 224, 180, 34), 0.95) 0 var(--cf-fsb-pct), rgba(255, 255, 255, 0.24) var(--cf-fsb-pct) 100%);
+  transition: height 120ms ease;
+}
+
+.cf-fsb-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  transition: transform 120ms ease;
+}
+
+.cf-fsb-range:hover::-webkit-slider-runnable-track,
+.cf-fsb-range:active::-webkit-slider-runnable-track {
+  height: 6px;
+}
+
+.cf-fsb-range:hover::-webkit-slider-thumb,
+.cf-fsb-range:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+.cf-fsb-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+
+.cf-fsb-grow {
+  flex: 1 1 auto;
+}
+
+.cf-fsb-time {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.82);
+  white-space: nowrap;
+}
+
+.cf-fsb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.cf-fsb-btn:hover,
+.cf-fsb-btn:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  outline: none;
+}
+
+.cf-fsb-btn svg {
+  display: block;
+}

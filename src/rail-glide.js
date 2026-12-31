@@ -43,6 +43,14 @@ function blocked() {
     const body = document.body;
     if (!body) return true;
     if (body.classList.contains('is-island-dragging')) return true;
+    const doc = document;
+    // 任何页面层叠在首页上方时，鼠标感应滑动一律停用：
+    if (doc.querySelector('#detailPanel.is-open')) return true;      // 详情页
+    if (doc.querySelector('#playerModal.is-open')) return true;      // 应用内播放器
+    if (doc.querySelector('#settingsModal:not(.is-hidden)')) return true; // 设置弹窗
+    if (doc.querySelector('#favoritesPanel.is-open')) return true;   // 收藏面板
+    if (doc.querySelector('.cf25-hub.is-open')) return true;         // 磨砂片源搜索页
+    if (doc.querySelector('.cf8-sheet.is-open')) return true;        // 豆瓣详情面板
   } catch (error) {
     return true;
   }
@@ -146,6 +154,8 @@ function frame(ts) {
       continue;
     }
     if (!state.gliding) continue;
+    // 滑动进行中若出现页面层叠加（详情/播放器/磨砂页等），立即完全停止
+    if (blocked()) { hardStop(state); continue; }
     if (stepGlide(state, dt)) busy = true;
     else startSnap(state, false);
   }
@@ -186,6 +196,16 @@ function startSnap(state, force = true) {
   schedule();
 }
 
+function hardStop(state) {
+  state.gliding = false;
+  state.snapping = false;
+  state.desired = 0;
+  state.velocity = 0;
+  try { state.rail.classList.remove(GLIDING_CLASS); } catch (error) {
+
+  }
+}
+
 function stopGlide(state, snap = true) {
   if (!state.gliding) {
     if (snap && state.velocity) startSnap(state, false);
@@ -199,7 +219,7 @@ function stopGlide(state, snap = true) {
 function evaluate(state, event) {
   const rail = state.rail;
   if (!rail.isConnected) { states.delete(state); return; }
-  if (blocked()) { stopGlide(state, false); return; }
+  if (blocked()) { hardStop(state); return; }
   if (rail.classList.contains('is-expanded')) { stopGlide(state, false); return; }
   if (state.dragUntil && now() < state.dragUntil) { stopGlide(state, false); return; }
 

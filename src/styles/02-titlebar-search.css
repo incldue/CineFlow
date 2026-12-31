@@ -525,7 +525,7 @@
   color: #efdcae;
   font-size: 12px;
   font-weight: 800;
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(8px);
 }
 
 .movie-card h3 {
@@ -592,4 +592,3 @@
     background-position: -240% 0;
   }
 }
-

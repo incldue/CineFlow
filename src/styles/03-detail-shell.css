@@ -26,7 +26,7 @@
   transition:
     transform 320ms cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 320ms ease;
-  backdrop-filter: blur(28px);
+  backdrop-filter: blur(12px);
 }
 
 .detail-panel.is-open {
@@ -56,7 +56,7 @@
     transform 220ms ease,
     border-color 220ms ease,
     background 220ms ease;
-  backdrop-filter: blur(20px);
+  backdrop-filter: blur(10px);
 }
 
 .detail-pull-handle span {
@@ -93,7 +93,7 @@
   border-radius: 14px;
   background: rgba(0, 0, 0, 0.32);
   color: var(--text);
-  backdrop-filter: blur(18px);
+  backdrop-filter: blur(9px);
 }
 
 .detail-content {
@@ -259,7 +259,7 @@
   display: grid;
   place-items: center;
   background: rgba(0, 0, 0, 0.58);
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(9px);
 }
 
 .close-choice-backdrop {
@@ -270,7 +270,7 @@
   place-items: center;
   padding: 24px;
   background: rgba(3, 5, 12, 0.48);
-  backdrop-filter: blur(20px);
+  backdrop-filter: blur(10px);
 }
 
 .close-choice-card {
@@ -423,7 +423,7 @@
   box-shadow: 0 16px 44px rgba(0, 0, 0, 0.28);
   color: var(--text);
   transform: translateX(-50%);
-  backdrop-filter: blur(18px);
+  backdrop-filter: blur(9px);
 }
 
 .is-hidden {

@@ -279,10 +279,24 @@ export function initPosterMemory() {
 
   if (typeof MutationObserver === 'function') {
     try {
+      // 批处理：一批 DOM 变动合并为一次 scan（60ms 节流），避免每次插入都全树扫描
+      const scanQueue = [];
+      let scanScheduled = false;
+      const flushScan = () => {
+        scanScheduled = false;
+        const nodes = scanQueue.splice(0, scanQueue.length);
+        for (const node of nodes) scan(node);
+      };
       new MutationObserver((records) => {
         for (const record of records) {
           if (record.type === 'attributes') continue;
-          record.addedNodes.forEach(scan);
+          for (const node of record.addedNodes) {
+            if (node instanceof Element) scanQueue.push(node);
+          }
+        }
+        if (scanQueue.length && !scanScheduled) {
+          scanScheduled = true;
+          window.setTimeout(flushScan, 60);
         }
       }).observe(document.body || document.documentElement, { childList: true, subtree: true });
     } catch (error) {

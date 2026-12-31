@@ -1,4 +1,5 @@
 import './cfplayer-more.css';
+import { cyclePlayerEnhanceMode, getPlayerEnhanceLabel } from './player-enhance.js';
 
 const SPEEDS = [1, 1.25, 1.5, 1.75, 2, 0.75];
 const POLL_MS = 250;
@@ -113,6 +114,9 @@ export function initPlayerMore() {
     }));
     node.appendChild(item('字幕', '', () => {
       document.querySelector('.cf-sub-btn')?.click();
+    }));
+    node.appendChild(item('画质增强', getPlayerEnhanceLabel(), () => {
+      cyclePlayerEnhanceMode();
     }));
     node.appendChild(item('全屏', '', () => {
       const stage = document.querySelector('#playerStage');
